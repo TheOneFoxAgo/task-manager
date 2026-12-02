@@ -11,12 +11,12 @@ import androidx.room3.PrimaryKey
             entity = Server::class,
             parentColumns = ["id"],
             childColumns = ["serverId"],
-            onDelete = ForeignKey.RESTRICT,
+            onDelete = ForeignKey.CASCADE,
         )
     ]
 )
 data class Team(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Long,
     val name: String,
     val serverId: Int,
     val members: List<Member>?,

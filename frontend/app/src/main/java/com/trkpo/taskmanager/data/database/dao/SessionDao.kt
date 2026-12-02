@@ -10,16 +10,27 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SessionDao {
     @Upsert
-    fun create(session: Session)
+    suspend fun create(session: Session)
 
     @Delete(entity = Session::class)
-    fun delete(teamAndRole: TeamAndRole)
-
-    @Query("SELECT * FROM sessions WHERE teamId = :teamId AND role = :role")
-    fun credentials(teamId: Int, role: String): Flow<Session>
+    suspend fun delete(teamAndRole: TeamAndRole)
+    @Query(
+        """
+        SELECT servers.link AS server, sessions.role AS role, sessions.password AS password
+        FROM sessions JOIN teams ON sessions.teamId = teams.id
+        JOIN servers ON teams.serverId = servers.id
+        WHERE sessions.id = :id
+        """)
+    suspend fun credentials(id: Long): SessionCredentials
 }
 
 data class TeamAndRole(
-    val teamId: Int,
+    val teamId: Long,
     val role: String
+)
+
+data class SessionCredentials(
+    val server: String,
+    val role: String,
+    val password: String,
 )

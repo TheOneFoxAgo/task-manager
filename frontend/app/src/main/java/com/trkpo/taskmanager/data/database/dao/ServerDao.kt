@@ -12,7 +12,7 @@ interface ServerDao {
     suspend fun add(link: Link)
 
     @Query("SELECT link FROM servers WHERE id = :id")
-    suspend fun link(id: Int): String
+    suspend fun link(id: Long): String
 
     @Query("""
         SELECT id, link,
@@ -27,7 +27,7 @@ data class Link(
 )
 
 data class ServerWithIsAdmin(
-    val id: Int,
+    val id: Long,
     val link: String,
     val isAdmin: Boolean,
 )

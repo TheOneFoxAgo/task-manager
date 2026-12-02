@@ -12,26 +12,26 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
     @Insert
-    fun create(task: Task)
+    suspend fun create(task: Task)
 
     @Update
-    fun update(vararg tasks: Task)
+    suspend fun update(vararg tasks: Task)
 
     @Delete
-    fun delete(task: Task)
+    suspend fun delete(task: Task)
 
     @Query("SELECT * FROM tasks WHERE isOpen = 1")
-    fun open(): Flow<List<Task>>
+    suspend fun open(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE isOpen = 0")
-    fun done(): Flow<List<Task>>
+    suspend fun done(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE executorId = :member")
-    fun inProgress(member: Member): Flow<List<Task>>
+    suspend fun inProgress(member: Member): Flow<List<Task>>
 
     @Query("UPDATE tasks SET executorId = :member WHERE id = :id")
-    fun markAsInProgress(id: Int, member: Member)
+    suspend fun markAsInProgress(id: Long, member: Member)
 
     @Query("UPDATE tasks SET isOpen = 0 WHERE id = :id")
-    fun markAsDone(id: Int)
+    suspend fun markAsDone(id: Long)
 }
