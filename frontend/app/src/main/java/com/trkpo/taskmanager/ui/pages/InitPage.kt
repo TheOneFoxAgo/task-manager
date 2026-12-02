@@ -1,4 +1,4 @@
-package com.trkpo.taskmanager.pages
+package com.trkpo.taskmanager.ui.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
