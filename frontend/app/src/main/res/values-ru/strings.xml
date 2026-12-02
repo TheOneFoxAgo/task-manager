@@ -12,7 +12,9 @@
     <string name="servers_icon_label">Сервера</string>
     <string name="link">Ссылка</string>
     <string name="password">Пароль</string>
-    <string name="login">Войти</string>
+    <string name="log_in">Войти</string>
     <string name="back_button">Вернуться</string>
     <string name="login_by_link_appbar">Вход по ссылке</string>
+    <string name="login">Логин</string>
+    <string name="login_as_admin">Войти как администратор</string>
 </resources>

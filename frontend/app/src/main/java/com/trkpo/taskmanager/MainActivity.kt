@@ -20,10 +20,12 @@ import com.trkpo.taskmanager.PrimaryAppDestinations.DONE
 import com.trkpo.taskmanager.PrimaryAppDestinations.IN_PROGRESS
 import com.trkpo.taskmanager.PrimaryAppDestinations.SERVERS
 import com.trkpo.taskmanager.PrimaryAppDestinations.TEAMS
-import com.trkpo.taskmanager.pages.InitPage
-import com.trkpo.taskmanager.pages.LoginByLink
+import com.trkpo.taskmanager.ui.pages.AdminLogin
+import com.trkpo.taskmanager.ui.pages.InitPage
+import com.trkpo.taskmanager.ui.pages.LoginByLink
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
-import com.trkpo.taskmanager.viewmodels.LoginByLinkViewModel
+import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
+import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.HiltAndroidApp
 
@@ -46,32 +48,30 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun TaskManagerApp() {
+    // TODO, определять верхушку в зависимости от того, залогинен ли пользователь
     val backStack = rememberNavBackStack(Init)
     val currentPrimaryDestination = remember { fromDestination(backStack.last()) }
-    val loggedIn = false
     NavigationSuiteScaffold(
         navigationSuiteItems = {
-            if (loggedIn) {
-                PrimaryAppDestinations.entries.forEach {
-                    item(
-                        icon = {
-                            Icon(
-                                painterResource(it.icon),
-                                contentDescription = stringResource(it.label)
-                            )
-                        },
-                        label = { stringResource(it.label) },
-                        selected = it == currentPrimaryDestination,
-                        onClick = {
-                            backStack.removeLastOrNull()
-                            backStack.add(it.destination)
-                        }
-                    )
-                }
+            PrimaryAppDestinations.entries.forEach {
+                item(
+                    icon = {
+                        Icon(
+                            painterResource(it.icon),
+                            contentDescription = stringResource(it.label)
+                        )
+                    },
+                    label = { stringResource(it.label) },
+                    selected = it == currentPrimaryDestination,
+                    onClick = {
+                        backStack.removeLastOrNull()
+                        backStack.add(it.destination)
+                    }
+                )
             }
-
         }
     ) {
+        val onBack: () -> Unit = { backStack.removeLastOrNull() }
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
@@ -84,9 +84,22 @@ fun TaskManagerApp() {
                 entry<LoginByLink> {
                     val viewmodel = hiltViewModel<LoginByLinkViewModel>()
                     LoginByLink(
-                        onSuccessfulLogin = { println("success") },
-                        onBack = { backStack.removeLastOrNull() },
+                        onSuccessfulLogin = {
+                            // TODO: переход на домашнюю страницу, или предыдущую.
+                            // TODO: не забыть выставить loggedIn
+                        },
+                        onBack = onBack,
                         viewmodel
+                    )
+                }
+                entry<AdminLogin> {
+                    val viewModel = hiltViewModel<AdminLoginViewModel>()
+                    AdminLogin(
+                        onSuccessfulLogin = {
+                            // TODO: переход на домашнюю страницу, или предыдущую
+                        },
+                        onBack = onBack,
+                        viewModel
                     )
                 }
             }
