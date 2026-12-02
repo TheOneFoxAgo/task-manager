@@ -1,11 +1,13 @@
 package com.trkpo.taskmanager.data.database.dao
 
+import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
 import com.trkpo.taskmanager.data.database.model.Admin
 import kotlinx.coroutines.flow.Flow
 
+@Dao
 interface AdminDao {
     @Insert
     suspend fun create(admin: Admin)

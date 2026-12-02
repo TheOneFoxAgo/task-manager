@@ -19,7 +19,7 @@ interface ServerDao {
         (id IN (SELECT serverId FROM admin)) as isAdmin
         FROM servers
     """)
-    suspend fun list(): Flow<List<ServerWithIsAdmin>>
+    fun list(): Flow<List<ServerWithIsAdmin>>
 }
 
 data class Link(

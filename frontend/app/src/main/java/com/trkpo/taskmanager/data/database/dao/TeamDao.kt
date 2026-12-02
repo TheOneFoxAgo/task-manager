@@ -18,5 +18,5 @@ interface TeamDao {
     suspend fun delete(team: Team)
 
     @Query("SELECT * FROM teams WHERE name = :name")
-    suspend fun getFull(name: String): Flow<Team?>
+    fun getFull(name: String): Flow<Team?>
 }

@@ -2,10 +2,12 @@ package com.trkpo.taskmanager.data.database.model
 
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 @Entity(
     tableName = "teams",
+    indices = [Index("serverId")],
     foreignKeys = [
         ForeignKey(
             entity = Server::class,
