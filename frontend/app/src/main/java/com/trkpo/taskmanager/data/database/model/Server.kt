@@ -12,6 +12,6 @@ import androidx.room3.PrimaryKey
     ]
 )
 data class Server(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Long,
     val link: String,
 )

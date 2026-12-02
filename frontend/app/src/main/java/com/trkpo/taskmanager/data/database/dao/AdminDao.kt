@@ -8,13 +8,23 @@ import kotlinx.coroutines.flow.Flow
 
 interface AdminDao {
     @Insert
-    fun create(admin: Admin)
+    suspend fun create(admin: Admin)
 
     @Delete(entity = Admin::class)
-    fun delete(serverId: ServerId)
+    suspend fun delete(serverId: ServerId)
 
-    @Query("SELECT * FROM admin WHERE serverId = :serverId")
-    fun credentials(serverId: Int): Flow<Admin>
+    @Query("""
+        SELECT servers.link AS server, admin.login, admin.password
+        FROM admin JOIN teams ON admin.serverId = teams.serverId
+        JOIN servers ON servers.id = admin.serverId
+        WHERE servers.id = :serverId
+        """)
+    suspend fun credentials(serverId: Long): AdminCredentials
 }
 
-data class ServerId(val serverId: Int);
+data class ServerId(val serverId: Long)
+data class AdminCredentials(
+    val server: String,
+    val login: String,
+    val password: String
+)

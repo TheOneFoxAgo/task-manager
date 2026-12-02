@@ -12,14 +12,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TeamDao {
     @Upsert
-    fun create(team: Team)
+    suspend fun create(team: Team)
 
     @Delete
-    fun delete(team: Team)
-
-    @Query("SELECT name, serverId, NULL as members FROM teams")
-    fun list(): Flow<List<Team>>
+    suspend fun delete(team: Team)
 
     @Query("SELECT * FROM teams WHERE name = :name")
-    fun getFull(name: String): Flow<Team?>
+    suspend fun getFull(name: String): Flow<Team?>
 }

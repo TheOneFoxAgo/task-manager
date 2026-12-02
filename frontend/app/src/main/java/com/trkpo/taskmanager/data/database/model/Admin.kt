@@ -16,7 +16,7 @@ import androidx.room3.ForeignKey
     ]
 )
 data class Admin(
-    val serverId: Int,
+    val serverId: Long,
     val login: String,
     val password: String
 )
