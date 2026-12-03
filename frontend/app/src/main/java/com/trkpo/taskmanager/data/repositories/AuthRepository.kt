@@ -23,7 +23,7 @@ class AuthRepository @Inject constructor(
     private val adminDao: AdminDao,
     private val authService: AuthService,
 ) {
-    suspend fun loginByLink(link: String, password: String) {
+    suspend fun loginByLink(link: String, password: String): Long {
         val delimiter = link.indexOfLast { c -> c == '/' }
         if (delimiter == -1) {
             throw IllegalArgumentException("Invalid link")
@@ -32,11 +32,11 @@ class AuthRepository @Inject constructor(
         val token = link.substring(delimiter + 1)
         val response = authService.loginByLink(server, token, LoginByLinkRequest(password))
         serverDao.create(Server(0, server))
-        val serverId = serverDao.id(server)
+        val serverId = serverDao.id(server)!! // just inserted it
         teamDao.create(Team(0, response.teamName, serverId, null))
         val teamId = teamDao.id(response.teamName)
         val encrypted = encryptionRepository.encrypt(toSHA256hex(password))
-        sessionDao.create(
+        val sessionId = sessionDao.create(
             Session(
                 0,
                 teamId,
@@ -45,12 +45,17 @@ class AuthRepository @Inject constructor(
                 encrypted.iv
             )
         )
+        return sessionId
     }
 
     suspend fun adminLogin(server: String, login: String, password: String) {
         authService.adminLogin(server, AdminLoginRequest(login, password))
+        var serverId = serverDao.id(server)
+        if (serverId != null) {
+            throw IllegalArgumentException("Can't login to the same server twice")
+        }
         serverDao.create(Server(0, server))
-        val serverId = serverDao.id(server)
+        serverId = serverDao.id(server)!!
         val encrypted = encryptionRepository.encrypt(toSHA256hex(password))
         adminDao.create(Admin(serverId, login, encrypted.cipherText, encrypted.iv))
     }
