@@ -1,6 +1,8 @@
 package com.trkpo.taskmanager.data.database.dao
 
 import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Upsert
 import com.trkpo.taskmanager.data.database.model.Server
@@ -8,11 +10,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ServerDao {
-    @Upsert(entity = Server::class)
-    suspend fun add(link: Link)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun create(server: Server)
 
     @Query("SELECT link FROM servers WHERE id = :id")
     suspend fun link(id: Long): String
+
+    @Query("SELECT id FROM servers WHERE link = :link")
+    suspend fun id(link: String): Long
 
     @Query("""
         SELECT id, link,
@@ -21,10 +26,6 @@ interface ServerDao {
     """)
     fun list(): Flow<List<ServerWithIsAdmin>>
 }
-
-data class Link(
-    val link: String
-)
 
 data class ServerWithIsAdmin(
     val id: Long,

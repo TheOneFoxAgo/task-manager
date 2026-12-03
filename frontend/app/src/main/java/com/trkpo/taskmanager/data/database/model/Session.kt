@@ -5,6 +5,7 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
+
 @Entity(
     tableName = "sessions",
     indices = [Index("teamId")],
@@ -17,9 +18,10 @@ import androidx.room3.PrimaryKey
         )
     ]
 )
-data class Session(
+class Session(
     @PrimaryKey(autoGenerate = true) val id: Long,
     val teamId: Long,
     val role: String,
-    val password: String,
+    val password: ByteArray,
+    val iv: ByteArray,
 )

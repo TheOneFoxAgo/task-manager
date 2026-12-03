@@ -2,10 +2,12 @@ package com.trkpo.taskmanager.data.database.model
 
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
+import androidx.room3.Index
+import androidx.room3.PrimaryKey
 
 @Entity(
     tableName = "admin",
-    primaryKeys = ["serverId", "login"],
+    indices = [Index("serverId", unique = true)],
     foreignKeys = [
         ForeignKey(
             entity = Server::class,
@@ -15,8 +17,9 @@ import androidx.room3.ForeignKey
         )
     ]
 )
-data class Admin(
-    val serverId: Long,
+class Admin(
+    @PrimaryKey val serverId: Long,
     val login: String,
-    val password: String
+    val password: ByteArray,
+    val iv: ByteArray,
 )

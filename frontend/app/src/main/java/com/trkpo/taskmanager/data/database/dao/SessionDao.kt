@@ -5,7 +5,6 @@ import androidx.room3.Delete
 import androidx.room3.Query
 import androidx.room3.Upsert
 import com.trkpo.taskmanager.data.database.model.Session
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SessionDao {
@@ -16,7 +15,8 @@ interface SessionDao {
     suspend fun delete(teamAndRole: TeamAndRole)
     @Query(
         """
-        SELECT servers.link AS server, sessions.role AS role, sessions.password AS password
+        SELECT servers.link AS server, sessions.role AS role,
+        sessions.password AS password, sessions.iv AS iv
         FROM sessions JOIN teams ON sessions.teamId = teams.id
         JOIN servers ON teams.serverId = servers.id
         WHERE sessions.id = :id
@@ -29,8 +29,9 @@ data class TeamAndRole(
     val role: String
 )
 
-data class SessionCredentials(
+class SessionCredentials(
     val server: String,
     val role: String,
-    val password: String,
+    val password: ByteArray,
+    val iv: ByteArray,
 )
