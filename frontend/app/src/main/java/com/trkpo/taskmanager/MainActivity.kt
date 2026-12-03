@@ -23,9 +23,11 @@ import com.trkpo.taskmanager.PrimaryAppDestinations.TEAMS
 import com.trkpo.taskmanager.ui.pages.AdminLogin
 import com.trkpo.taskmanager.ui.pages.InitPage
 import com.trkpo.taskmanager.ui.pages.LoginByLink
+import com.trkpo.taskmanager.ui.pages.Servers
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
 import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
+import com.trkpo.taskmanager.ui.viewmodels.ServersViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.HiltAndroidApp
 
@@ -48,7 +50,6 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun TaskManagerApp() {
-    // TODO, определять верхушку в зависимости от того, залогинен ли пользователь
     val backStack = rememberNavBackStack(Init)
     val currentPrimaryDestination = remember { fromDestination(backStack.last()) }
     NavigationSuiteScaffold(
@@ -85,8 +86,12 @@ fun TaskManagerApp() {
                     val viewmodel = hiltViewModel<LoginByLinkViewModel>()
                     LoginByLink(
                         onSuccessfulLogin = {
-                            // TODO: переход на домашнюю страницу, или предыдущую.
-                            // TODO: не забыть выставить loggedIn
+                            backStack.removeLastOrNull()
+                            val last = backStack.lastOrNull()
+                            if (last is Init) {
+                                backStack.removeLastOrNull()
+                                backStack.add(Teams)
+                            }
                         },
                         onBack = onBack,
                         viewmodel
@@ -96,10 +101,25 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<AdminLoginViewModel>()
                     AdminLogin(
                         onSuccessfulLogin = {
-                            // TODO: переход на домашнюю страницу, или предыдущую
+                            backStack.removeLastOrNull()
+                            val last = backStack.lastOrNull()
+                            if (last is Init) {
+                                backStack.removeLastOrNull()
+                                backStack.add(Servers)
+                            }
                         },
                         onBack = onBack,
                         viewModel
+                    )
+                }
+                entry<Servers> {
+                    val viewModel = hiltViewModel<ServersViewModel>()
+                    Servers(
+                        onLogin = {
+                            backStack.add(AdminLogin)
+                        },
+                        onBack = onBack,
+                        viewModel,
                     )
                 }
             }
