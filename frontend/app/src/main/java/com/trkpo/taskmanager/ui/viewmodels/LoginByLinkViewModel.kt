@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginByLinkViewModel @Inject constructor(
-    val auth: AuthRepository,
+    private val auth: AuthRepository,
 ) : ViewModel() {
     private val _uiState = Channel<UiState>(Channel.BUFFERED)
     val uiState: Flow<UiState> = _uiState.receiveAsFlow()
@@ -22,7 +22,7 @@ class LoginByLinkViewModel @Inject constructor(
                 _uiState.send(UiState.Waiting)
                 auth.loginByLink(link, password)
                 _uiState.send(UiState.Done)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _uiState.send(UiState.Init)
             }
         }
