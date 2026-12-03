@@ -28,14 +28,12 @@ import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 
 @Composable
 fun LoginByLink(
-    onSuccessfulLogin: () -> Unit = {},
-    onBack: () -> Unit = {},
+    onSuccessfulLogin: (Long) -> Unit,
+    onBack: () -> Unit,
     viewModel: LoginByLinkViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState(LoginByLinkViewModel.UiState.Init)
-    if (uiState == LoginByLinkViewModel.UiState.Done) {
-        onSuccessfulLogin()
-    }
+    (uiState as? LoginByLinkViewModel.UiState.Done)?.let { onSuccessfulLogin((it.id)) }
     LoginByLinkRender(uiState, onBack) { link, password ->
         viewModel.login(link, password)
     }
@@ -44,8 +42,8 @@ fun LoginByLink(
 @Composable
 fun LoginByLinkRender(
     uiState: LoginByLinkViewModel.UiState,
-    onBack: () -> Unit = {},
-    onLogin: (String, String) -> Unit = { _, _ -> }
+    onBack: () -> Unit,
+    onLogin: (String, String) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -106,6 +104,10 @@ fun LoginByLinkRender(
 @Composable
 fun PreviewLoginByLink() {
     TaskManagerTheme {
-        LoginByLinkRender(LoginByLinkViewModel.UiState.Init)
+        LoginByLinkRender(
+            LoginByLinkViewModel.UiState.Init,
+            onBack = {},
+            onLogin = { _, _ -> },
+        )
     }
 }

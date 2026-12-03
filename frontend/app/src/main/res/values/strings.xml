@@ -16,4 +16,8 @@
     <string name="login_by_link_appbar">Login by link</string>
     <string name="login">Login</string>
     <string name="login_as_admin">Login as admin</string>
+    <string name="admin_logout_description">Logout as admin</string>
+    <string name="goto_teams_description">Go to teams</string>
+    <string name="servers">Servers</string>
+    <string name="login_to_server">Login to server</string>
 </resources>

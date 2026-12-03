@@ -8,7 +8,10 @@ import androidx.room3.PrimaryKey
 
 @Entity(
     tableName = "sessions",
-    indices = [Index("teamId")],
+    indices = [
+        Index("teamId"),
+        Index("teamId", "role", unique = true)
+    ],
     foreignKeys = [
         ForeignKey(
             entity = Team::class,

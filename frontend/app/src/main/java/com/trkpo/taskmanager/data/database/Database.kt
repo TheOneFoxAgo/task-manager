@@ -26,7 +26,7 @@ import com.trkpo.taskmanager.data.database.model.Team
     version = 1
 )
 @ColumnTypeConverters(Converter::class)
-abstract class Database: RoomDatabase() {
+abstract class Database : RoomDatabase() {
     abstract fun adminDao(): AdminDao
     abstract fun serverDao(): ServerDao
     abstract fun sessionDao(): SessionDao

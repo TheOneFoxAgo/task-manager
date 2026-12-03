@@ -87,7 +87,7 @@ fun AdminLoginRender(
             )
             TextField(
                 state = loginState,
-                label = { Text(stringResource(R.string.login))}
+                label = { Text(stringResource(R.string.login)) }
             )
             TextField(
                 state = passwordState,
