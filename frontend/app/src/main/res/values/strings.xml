@@ -11,7 +11,9 @@
     <string name="servers_icon_label">Servers</string>
     <string name="link">Link</string>
     <string name="password">Password</string>
-    <string name="login">Log in</string>
+    <string name="log_in">Log in</string>
     <string name="back_button">Go back</string>
     <string name="login_by_link_appbar">Login by link</string>
+    <string name="login">Login</string>
+    <string name="login_as_admin">Login as admin</string>
 </resources>

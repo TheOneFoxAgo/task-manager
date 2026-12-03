@@ -22,6 +22,7 @@ import com.trkpo.taskmanager.data.database.model.Team
         Task::class,
         Team::class,
     ],
+    exportSchema = false,
     version = 1
 )
 @ColumnTypeConverters(Converter::class)

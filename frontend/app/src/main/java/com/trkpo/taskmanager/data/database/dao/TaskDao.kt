@@ -21,13 +21,13 @@ interface TaskDao {
     suspend fun delete(task: Task)
 
     @Query("SELECT * FROM tasks WHERE isOpen = 1")
-    suspend fun open(): Flow<List<Task>>
+    fun open(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE isOpen = 0")
-    suspend fun done(): Flow<List<Task>>
+    fun done(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE executorId = :member")
-    suspend fun inProgress(member: Member): Flow<List<Task>>
+    fun inProgress(member: Member): Flow<List<Task>>
 
     @Query("UPDATE tasks SET executorId = :member WHERE id = :id")
     suspend fun markAsInProgress(id: Long, member: Member)

@@ -3,6 +3,7 @@ package com.trkpo.taskmanager.data.database.dao
 import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Update
 import androidx.room3.Upsert
@@ -11,12 +12,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TeamDao {
-    @Upsert
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun create(team: Team)
 
+    @Update
+    suspend fun update(team: Team)
     @Delete
     suspend fun delete(team: Team)
 
+    @Query("SELECT id FROM teams WHERE name = :name")
+    suspend fun id(name: String): Long
     @Query("SELECT * FROM teams WHERE name = :name")
-    suspend fun getFull(name: String): Flow<Team?>
+    fun getFull(name: String): Flow<Team?>
 }

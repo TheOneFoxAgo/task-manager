@@ -1,4 +1,4 @@
-package com.trkpo.taskmanager.pages
+package com.trkpo.taskmanager.ui.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -26,8 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.trkpo.taskmanager.R
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
-import com.trkpo.taskmanager.viewmodels.LoginByLinkViewModel
-import com.trkpo.taskmanager.viewmodels.UiState
+import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 
 @Composable
 fun LoginByLink(
@@ -35,8 +32,8 @@ fun LoginByLink(
     onBack: () -> Unit = {},
     viewModel: LoginByLinkViewModel,
 ) {
-    val uiState by viewModel.uiState.collectAsState(UiState.Init)
-    if (uiState == UiState.Done) {
+    val uiState by viewModel.uiState.collectAsState(LoginByLinkViewModel.UiState.Init)
+    if (uiState == LoginByLinkViewModel.UiState.Done) {
         onSuccessfulLogin()
     }
     LoginByLinkRender(uiState, onBack) { link, password ->
@@ -46,7 +43,7 @@ fun LoginByLink(
 
 @Composable
 fun LoginByLinkRender(
-    uiState: UiState,
+    uiState: LoginByLinkViewModel.UiState,
     onBack: () -> Unit = {},
     onLogin: (String, String) -> Unit = { _, _ -> }
 ) {
@@ -92,14 +89,14 @@ fun LoginByLinkRender(
                 label = { Text(stringResource(R.string.password)) }
             )
             Button(
-                enabled = uiState == UiState.Init,
+                enabled = uiState == LoginByLinkViewModel.UiState.Init,
                 onClick = {
                     onLogin(
                         linkState.text.toString(),
                         passwordState.text.toString()
                     )
                 }) {
-                Text(stringResource(R.string.login))
+                Text(stringResource(R.string.log_in))
             }
         }
     }
@@ -109,6 +106,6 @@ fun LoginByLinkRender(
 @Composable
 fun PreviewLoginByLink() {
     TaskManagerTheme {
-        LoginByLinkRender(UiState.Init)
+        LoginByLinkRender(LoginByLinkViewModel.UiState.Init)
     }
 }
