@@ -20,14 +20,18 @@ class LoginByLinkViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _uiState.send(UiState.Waiting)
-                auth.loginByLink(link, password)
-                _uiState.send(UiState.Done)
+                val id = auth.loginByLink(link, password)
+                _uiState.send(UiState.Done(id))
             } catch (_: Exception) {
                 _uiState.send(UiState.Init)
             }
         }
     }
-    enum class UiState {
-        Init, Waiting, Done
+
+    sealed interface UiState {
+        object Init : UiState
+        object Waiting : UiState
+        data class Done(val id: Long) : UiState
     }
+
 }

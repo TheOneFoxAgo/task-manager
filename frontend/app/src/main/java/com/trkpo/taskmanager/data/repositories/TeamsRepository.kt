@@ -7,6 +7,7 @@ class TeamsRepository {
     suspend fun listTeams(): Flow<Team> {
         TODO()
     }
+
     suspend fun addTeam(
         server: String,
         name: String,
@@ -16,6 +17,7 @@ class TeamsRepository {
     ) {
         TODO()
     }
+
     suspend fun renameMember(memberId: Int) {
         TODO()
     }

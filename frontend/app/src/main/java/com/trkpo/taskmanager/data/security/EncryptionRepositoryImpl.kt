@@ -14,6 +14,7 @@ class EncryptionRepositoryImpl @Inject constructor(
     init {
         generateSymmetricKey()
     }
+
     override fun encrypt(text: String): EncryptionResult {
         val key = keyStore.getKey(KEY_ALIAS, null)
         val cipher = Cipher.getInstance(ENCRYPTION_ALGORITHM)
@@ -48,6 +49,7 @@ class EncryptionRepositoryImpl @Inject constructor(
         keygen.init(parameterSpec)
         keygen.generateKey()
     }
+
     companion object {
         private const val KEY_ALIAS = "OneKeyToRuleThemAll"
         private const val ENCRYPTION_ALGORITHM = "AES/GCM/NoPadding"

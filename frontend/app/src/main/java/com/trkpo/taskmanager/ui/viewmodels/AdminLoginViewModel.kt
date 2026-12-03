@@ -13,7 +13,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AdminLoginViewModel @Inject constructor(
     private val authRepository: AuthRepository
-): ViewModel() {
+) : ViewModel() {
     private val _uiState = Channel<UiState>(Channel.BUFFERED)
     val uiState: Flow<UiState> = _uiState.receiveAsFlow()
     fun login(server: String, login: String, password: String) {
@@ -27,6 +27,7 @@ class AdminLoginViewModel @Inject constructor(
             }
         }
     }
+
     enum class UiState {
         Init, Waiting, Done
     }
