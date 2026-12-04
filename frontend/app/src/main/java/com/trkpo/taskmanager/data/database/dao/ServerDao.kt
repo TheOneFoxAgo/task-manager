@@ -21,10 +21,17 @@ interface ServerDao {
     @Query("SELECT id FROM servers WHERE link = :link")
     suspend fun id(link: String): Long?
 
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM servers JOIN admin ON servers.id = admin.serverId
+            WHERE servers.link = :link
+        )
+        """)
+    suspend fun hasAdmin(link: String): Boolean
     @Query(
         """
         SELECT id, link,
-        (id IN (SELECT serverId FROM admin)) as isAdmin
+        EXISTS(SELECT 1 FROM admin WHERE admin.serverId = servers.id) as isAdmin
         FROM servers
     """
     )

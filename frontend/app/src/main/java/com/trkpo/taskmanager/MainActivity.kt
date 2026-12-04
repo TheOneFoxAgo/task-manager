@@ -116,7 +116,7 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<ServersViewModel>()
                     Servers(
                         onLogin = {
-                            backStack.add(AdminLogin)
+                            backStack.add(Init)
                         },
                         onBack = onBack,
                         viewModel,

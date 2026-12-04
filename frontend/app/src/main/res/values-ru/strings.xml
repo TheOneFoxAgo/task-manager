@@ -21,4 +21,7 @@
     <string name="goto_teams_description">Перейти к командам</string>
     <string name="servers">Сервера</string>
     <string name="login_to_server">Войти на сервер</string>
+    <string name="teams">Команды</string>
+    <string name="create_new_team">Создать команду</string>
+    <string name="team_logout_description">Покинуть команду</string>
 </resources>

@@ -1,13 +1,9 @@
 package com.trkpo.taskmanager.data.repositories
 
 import com.trkpo.taskmanager.data.database.dao.AdminDao
-import com.trkpo.taskmanager.data.database.dao.ServerDao
 import com.trkpo.taskmanager.data.database.dao.SessionDao
-import com.trkpo.taskmanager.data.database.dao.TeamDao
 import com.trkpo.taskmanager.data.database.model.Admin
-import com.trkpo.taskmanager.data.database.model.Server
 import com.trkpo.taskmanager.data.database.model.Session
-import com.trkpo.taskmanager.data.database.model.Team
 import com.trkpo.taskmanager.data.network.requests.AdminLoginRequest
 import com.trkpo.taskmanager.data.network.requests.LoginByLinkRequest
 import com.trkpo.taskmanager.data.network.services.AuthService
@@ -17,8 +13,8 @@ import javax.inject.Inject
 
 class AuthRepository @Inject constructor(
     private val encryptionRepository: EncryptionRepository,
-    private val serverDao: ServerDao,
-    private val teamDao: TeamDao,
+    private val serversRepository: ServersRepository,
+    private val teamsRepository: TeamsRepository,
     private val sessionDao: SessionDao,
     private val adminDao: AdminDao,
     private val authService: AuthService,
@@ -31,10 +27,13 @@ class AuthRepository @Inject constructor(
         val server = link.substring(0, delimiter)
         val token = link.substring(delimiter + 1)
         val response = authService.loginByLink(server, token, LoginByLinkRequest(password))
-        serverDao.create(Server(0, server))
-        val serverId = serverDao.id(server)!! // just inserted it
-        teamDao.create(Team(0, response.teamName, serverId, null))
-        val teamId = teamDao.id(response.teamName)
+        val serverId = serversRepository.create(server)
+        val teamId = teamsRepository.create(
+            serverId = serverId,
+            name = response.teamName,
+            description = null,
+            members = null,
+        )
         val encrypted = encryptionRepository.encrypt(toSHA256hex(password))
         val sessionId = sessionDao.create(
             Session(
@@ -50,14 +49,27 @@ class AuthRepository @Inject constructor(
 
     suspend fun adminLogin(server: String, login: String, password: String) {
         authService.adminLogin(server, AdminLoginRequest(login, password))
-        var serverId = serverDao.id(server)
-        if (serverId != null) {
+        if (serversRepository.hasAdmin(server)) {
             throw IllegalArgumentException("Can't login to the same server twice")
         }
-        serverDao.create(Server(0, server))
-        serverId = serverDao.id(server)!!
+        val serverId = serversRepository.create(server)
         val encrypted = encryptionRepository.encrypt(toSHA256hex(password))
         adminDao.create(Admin(serverId, login, encrypted.cipherText, encrypted.iv))
+    }
+
+    suspend fun sessionLogout(sessionId: Long) {
+        val teamId = sessionDao.teamId(sessionId)
+        sessionDao.delete(sessionId)
+        if (sessionDao.sessionExistsForTeam(teamId)) {
+            teamsRepository.delete(teamId)
+        }
+    }
+
+    suspend fun adminLogout(serverId: Long) {
+        adminDao.delete(serverId)
+        if (!teamsRepository.teamExistsForServer(serverId)) {
+            serversRepository.delete(serverId)
+        }
     }
 
     private fun toSHA256hex(text: String): String {
