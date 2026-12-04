@@ -3,7 +3,6 @@ from typing import TypeVar, Generic, Optional, Type, Dict, Any
 
 from repositories.postgresql.connection import PostgresConnection
 from repositories.base.repository import Repository
-#from repositories.interfaces 
 
 T = TypeVar("T")
 ID = TypeVar("ID")
