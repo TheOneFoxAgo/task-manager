@@ -1,0 +1,54 @@
+from typing import Optional
+from uuid import UUID
+
+from models.entities import Team, TeamMember
+from repositories.interfaces.repositories import TeamMemberRepository, TeamRepository
+from repositories.postgresql.connection import PostgresConnection
+from repositories.postgresql.postgres import PostgresRepository
+
+
+class PostgresTeamRepository(PostgresRepository[Team, UUID], TeamRepository):
+    def __init__(self, db: PostgresConnection):
+        super().__init__(db, "team", Team, "id")
+
+    def get_by_name(self, name: str) -> Optional[Team]:
+        with self._db.get_connection() as conn:
+            row = conn.execute("SELECT * FROM team WHERE name = %s", (name,)).fetchone()
+            return self._to_entity(row) if row is not None else None
+
+
+class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMemberRepository):
+    def __init__(self, db: PostgresConnection):
+        super().__init__(db, "team_member", TeamMember, "id")
+
+    def get_by_team_and_name(self, team_id: UUID, name: str) -> Optional[TeamMember]:
+        with self._db.get_connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM team_member WHERE team_id = %s AND name = %s",
+                (team_id, name),
+            ).fetchone()
+            return self._to_entity(row) if row is not None else None
+
+    def list_by_team(self, team_id: UUID) -> list[TeamMember]:
+        with self._db.get_connection() as conn:
+            rows = conn.execute(
+                "SELECT * FROM team_member WHERE team_id = %s ORDER BY name",
+                (team_id,),
+            ).fetchall()
+            return [self._to_entity(row) for row in rows]
+
+    def count_by_team(self, team_id: UUID) -> int:
+        with self._db.get_connection() as conn:
+            row = conn.execute(
+                "SELECT count(*) AS member_count FROM team_member WHERE team_id = %s",
+                (team_id,),
+            ).fetchone()
+            return row["member_count"]
+
+    def clear_password(self, member_id: UUID) -> bool:
+        with self._db.get_connection() as conn:
+            result = conn.execute(
+                "UPDATE team_member SET password_hash = NULL WHERE id = %s",
+                (member_id,),
+            )
+            return result.rowcount > 0
