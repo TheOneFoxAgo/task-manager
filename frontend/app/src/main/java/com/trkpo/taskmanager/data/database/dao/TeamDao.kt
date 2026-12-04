@@ -1,7 +1,6 @@
 package com.trkpo.taskmanager.data.database.dao
 
 import androidx.room3.Dao
-import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
@@ -23,7 +22,10 @@ interface TeamDao {
     @Query("SELECT id FROM teams WHERE name = :name")
     suspend fun id(name: String): Long
 
-
+    @Query("SELECT serverId FROM teams WHERE id = :id")
+    suspend fun serverId(id: Long): Long
+    @Query("SELECT EXISTS(SELECT 1 FROM sessions WHERE teamId = :teamId)")
+    suspend fun hasAssociatedRoles(teamId: Long): Boolean
     @Query(
         """
             SELECT sessions.id AS roleId, sessions.role, teams.id AS teamId,

@@ -8,9 +8,9 @@ import javax.crypto.KeyGenerator
 import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 
-class EncryptionRepositoryImpl @Inject constructor(
+class EncryptionManagerImpl @Inject constructor(
     private val keyStore: KeyStore
-) : EncryptionRepository {
+) : EncryptionManager {
     init {
         generateSymmetricKey()
     }

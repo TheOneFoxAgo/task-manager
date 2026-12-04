@@ -1,6 +1,8 @@
 package com.trkpo.taskmanager.data.security
 
-interface EncryptionRepository {
+import java.security.MessageDigest
+
+interface EncryptionManager {
     fun encrypt(text: String): EncryptionResult
     fun decrypt(cipherText: ByteArray, iv: ByteArray): String
 }

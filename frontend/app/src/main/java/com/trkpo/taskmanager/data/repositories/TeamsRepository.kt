@@ -8,16 +8,17 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class TeamsRepository @Inject constructor(
-    val teamDao: TeamDao
+    private val teamDao: TeamDao,
+    private val serversRepository: ServersRepository,
 ) {
     fun list(): Flow<List<TeamWithRoleIsAdmin>> = teamDao.list()
-    suspend fun teamExistsForServer(serverId: Long): Boolean = teamDao.teamExistsForServer(serverId)
     suspend fun create(
-        serverId: Long,
+        server: String,
         name: String,
         description: String?,
         members: List<Member>?,
     ): Long {
+        val serverId = serversRepository.create(server)
         teamDao.create(Team(
             id = 0,
             serverId = serverId,
@@ -27,7 +28,12 @@ class TeamsRepository @Inject constructor(
         ))
         return teamDao.id(name)
     }
-    suspend fun delete(id: Long) {
+    suspend fun tryDelete(id: Long) {
+        if (teamDao.hasAssociatedRoles(id)) {
+            return
+        }
+        val serverId = teamDao.serverId(id)
         teamDao.delete(id)
+        serversRepository.tryDelete(serverId)
     }
 }

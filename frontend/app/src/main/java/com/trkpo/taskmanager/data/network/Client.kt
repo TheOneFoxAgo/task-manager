@@ -2,7 +2,7 @@ package com.trkpo.taskmanager.data.network
 
 import com.trkpo.taskmanager.data.database.dao.AdminDao
 import com.trkpo.taskmanager.data.database.dao.SessionDao
-import com.trkpo.taskmanager.data.security.EncryptionRepository
+import com.trkpo.taskmanager.data.security.EncryptionManager
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
 import okhttp3.Call
@@ -24,7 +24,7 @@ class Client @Inject constructor(
     private val http: OkHttpClient,
     private val sessionDao: SessionDao,
     private val adminDao: AdminDao,
-    private val encryptionRepository: EncryptionRepository,
+    private val encryptionManager: EncryptionManager,
 ) {
     suspend inline fun <reified I, reified O> sessionRequest(
         sessionId: Long,
@@ -91,7 +91,7 @@ class Client @Inject constructor(
         body: String?,
     ): String {
         val credentials = sessionDao.credentials(sessionId)
-        val password = encryptionRepository.decrypt(credentials.password, credentials.iv)
+        val password = encryptionManager.decrypt(credentials.password, credentials.iv)
         return makeRequestRaw(
             credentials.server,
             url,
@@ -111,7 +111,7 @@ class Client @Inject constructor(
         body: String?,
     ): String {
         val credentials = adminDao.credentials(serverId)
-        val password = encryptionRepository.decrypt(credentials.password, credentials.iv)
+        val password = encryptionManager.decrypt(credentials.password, credentials.iv)
         return makeRequestRaw(
             credentials.server,
             url,

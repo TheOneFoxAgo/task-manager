@@ -20,5 +20,5 @@ abstract class EncryptionDi {
 
     @Binds
     @Singleton
-    abstract fun bindEncryptionRepository(impl: EncryptionRepositoryImpl): EncryptionRepository
+    abstract fun bindEncryptionRepository(impl: EncryptionManagerImpl): EncryptionManager
 }
