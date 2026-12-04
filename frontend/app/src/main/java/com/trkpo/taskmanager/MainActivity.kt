@@ -24,10 +24,12 @@ import com.trkpo.taskmanager.ui.pages.AdminLogin
 import com.trkpo.taskmanager.ui.pages.InitPage
 import com.trkpo.taskmanager.ui.pages.LoginByLink
 import com.trkpo.taskmanager.ui.pages.Servers
+import com.trkpo.taskmanager.ui.pages.Teams
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
 import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 import com.trkpo.taskmanager.ui.viewmodels.ServersViewModel
+import com.trkpo.taskmanager.ui.viewmodels.TeamsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.HiltAndroidApp
 
@@ -120,6 +122,15 @@ fun TaskManagerApp() {
                         },
                         onBack = onBack,
                         viewModel,
+                    )
+                }
+                entry<Teams> {
+                    val viewModel = hiltViewModel<TeamsViewModel>()
+                    Teams(
+                        onCreateNewTeam = { TODO() },
+                        onInfoTransition = { TODO() },
+                        onBack = onBack,
+                        viewModel
                     )
                 }
             }

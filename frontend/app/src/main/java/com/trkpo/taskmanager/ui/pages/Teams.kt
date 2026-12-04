@@ -39,10 +39,10 @@ import com.trkpo.taskmanager.ui.viewmodels.TeamsViewModel
 
 @Composable
 fun Teams(
-    viewModel: TeamsViewModel,
     onCreateNewTeam: () -> Unit,
     onInfoTransition: (Long) -> Unit,
     onBack: () -> Unit,
+    viewModel: TeamsViewModel,
 ) {
     val uiState by viewModel.list().collectAsStateWithLifecycle(listOf())
     TeamsRender(
