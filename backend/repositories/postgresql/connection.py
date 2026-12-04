@@ -18,7 +18,7 @@ class PostgresConnection:
             "tx_conn", default=None
         )
     @contextmanager
-    def transaction(self) -> Iterator[None]
+    def transaction(self) -> Iterator[None]:
         if self._tx_conn.get() is not None:
             yield
             return
