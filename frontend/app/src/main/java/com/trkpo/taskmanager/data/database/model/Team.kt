@@ -23,6 +23,7 @@ import androidx.room3.PrimaryKey
 data class Team(
     @PrimaryKey(autoGenerate = true) val id: Long,
     val name: String,
+    val description: String?,
     val serverId: Long,
     val members: List<Member>?,
 )

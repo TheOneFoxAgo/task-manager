@@ -1,7 +1,6 @@
 package com.trkpo.taskmanager.data.database.dao
 
 import androidx.room3.Dao
-import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Update
@@ -15,8 +14,13 @@ interface SessionDao {
     @Update
     suspend fun update(session: Session)
 
-    @Delete(entity = Session::class)
-    suspend fun delete(teamAndRole: TeamAndRole)
+    @Query("DELETE FROM sessions WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT teamId FROM sessions WHERE id = :id")
+    suspend fun teamId(id: Long): Long
+
+
 
     @Query(
         """
@@ -29,11 +33,6 @@ interface SessionDao {
     )
     suspend fun credentials(id: Long): SessionCredentials
 }
-
-data class TeamAndRole(
-    val teamId: Long,
-    val role: String
-)
 
 class SessionCredentials(
     val server: String,

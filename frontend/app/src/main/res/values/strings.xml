@@ -20,4 +20,7 @@
     <string name="goto_teams_description">Go to teams</string>
     <string name="servers">Servers</string>
     <string name="login_to_server">Login to server</string>
+    <string name="teams">Teams</string>
+    <string name="create_new_team">Create new team</string>
+    <string name="team_logout_description">Logout from team</string>
 </resources>
