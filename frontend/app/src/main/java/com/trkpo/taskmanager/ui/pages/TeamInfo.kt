@@ -49,11 +49,10 @@ import com.trkpo.taskmanager.ui.viewmodels.TeamInfoViewModel
 @Composable
 fun TeamInfo(
     sessionId: Long,
-    teamId: Long,
     onBack: () -> Unit,
     viewModel: TeamInfoViewModel,
 ) {
-    val uiState by viewModel.uiState(sessionId, teamId).collectAsStateWithLifecycle(
+    val uiState by viewModel.uiState(sessionId).collectAsStateWithLifecycle(
         TeamInfoViewModel.UiState(null, null)
     )
     TeamInfoRender(

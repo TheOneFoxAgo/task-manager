@@ -27,10 +27,10 @@ object Teams : NavKey, TeamsCategory
 object NewTeam : NavKey, TeamsCategory
 
 @Serializable
-data class Tasks(val teamId: Int, val role: String) : NavKey, TeamsCategory
+data class Tasks(val sessionId: Long) : NavKey, TeamsCategory
 
 @Serializable
-data class TeamInfo(val teamId: Int, val role: String) : NavKey, TeamsCategory
+data class TeamInfo(val sessionId: Long) : NavKey, TeamsCategory
 
 @Serializable
 object Servers : NavKey, ServersCategory

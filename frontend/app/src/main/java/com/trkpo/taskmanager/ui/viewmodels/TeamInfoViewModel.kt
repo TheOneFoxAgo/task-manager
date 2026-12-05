@@ -4,24 +4,28 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.database.model.Team
 import com.trkpo.taskmanager.data.repositories.MembersRepository
+import com.trkpo.taskmanager.data.repositories.SessionRepository
 import com.trkpo.taskmanager.data.repositories.TeamsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class TeamInfoViewModel @Inject constructor(
+    val sessionRepository: SessionRepository,
     val teamsRepository: TeamsRepository,
     val membersRepository: MembersRepository,
 ) : ViewModel() {
     private val _inviteState = MutableStateFlow<Invite?>(null)
-    fun uiState(sessionId: Long, teamId: Long): Flow<UiState> = combine(
+    fun uiState(sessionId: Long): Flow<UiState> = combine(
         _inviteState,
-        teamInfo(sessionId, teamId),
+        teamInfo(sessionId),
     ) { invite, team ->
         UiState(invite, team)
     }
@@ -56,13 +60,18 @@ class TeamInfoViewModel @Inject constructor(
         _inviteState.value = null
     }
 
-    private fun teamInfo(sessionId: Long, teamId: Long): Flow<Team> =
-        teamsRepository.get(teamId).map {
-            if (it.members == null) {
-                viewModelScope.launch { membersRepository.loadMembers(sessionId, it) }
+    private fun teamInfo(sessionId: Long): Flow<Team> = flow {
+        val teamId = sessionRepository.team(sessionId)
+        emitAll(
+            teamsRepository.get(teamId).map {
+                if (it.members == null) {
+                    viewModelScope.launch { membersRepository.loadMembers(sessionId, it) }
+                }
+                it
             }
-            it
-        }
+        )
+    }
+
 
     data class UiState(
         val invite: Invite?,
