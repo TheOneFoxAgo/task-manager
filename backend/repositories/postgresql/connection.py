@@ -5,7 +5,10 @@ from contextvars import ContextVar
 from typing import Iterator, Optional
 from psycopg_pool import ConnectionPool
 
-class PostgresConnection:
+from repositories.interfaces.transaction import TransactionManager
+
+
+class PostgresConnection(TransactionManager):
     def __init__(self, dsn: str, min_size: int = 1, max_size: int = 10):
         self._pool = ConnectionPool(
             conninfo=dsn,
