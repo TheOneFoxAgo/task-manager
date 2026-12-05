@@ -46,12 +46,12 @@ class TeamMemberRepository(Repository[TeamMember, UUID], ABC):
 class InviteRepository(Repository[Invite, UUID], ABC):
     @abstractmethod
     def get_by_token_hash(self, token_hash: str) -> Optional[Invite]:
-        """Поиск активного приглашения по хэшу токена (GET /auth/invite/{inviteToken})."""
+        """Поиск активного приглашения по хэшу токена (POST /auth/invite/{inviteToken})."""
         raise NotImplementedError
 
     @abstractmethod
     def delete_by_member_id(self, member_id: UUID) -> None:
-        """Удаление старых приглашений участника перед выпуском нового."""
+        """Удаление всех приглашений участника при явном отзыве."""
         raise NotImplementedError
 
 
@@ -72,20 +72,20 @@ class TaskRepository(Repository[Task, UUID], ABC):
 
     @abstractmethod
     def take_task(self, task_id: UUID, executor_id: UUID) -> Optional[Task]:
-        """Атомарное взятие задачи в работу (is_open=True AND executor_id IS NULL).
-        Возвращает обновлённую задачу или None при конфликте (HTTP 409)."""
+        """Получатель атомарно берёт открытую задачу без исполнителя.
+        Обновляет updated_at и возвращает задачу. Если ни одна строка не изменена, возвращает None."""
         raise NotImplementedError
 
     @abstractmethod
     def decline_task(self, task_id: UUID, executor_id: UUID) -> Optional[Task]:
         """Атомарный отказ от задачи (is_open=True AND executor_id = текущему).
-        Возвращает обновлённую задачу или None при конфликте (HTTP 409)."""
+        Обновляет updated_at и возвращает задачу. Если ни одна строка не изменена, возвращает None."""
         raise NotImplementedError
 
     @abstractmethod
     def complete_task(self, task_id: UUID, executor_id: UUID) -> Optional[Task]:
         """Атомарное завершение задачи (is_open=True AND executor_id = текущему).
-        Возвращает обновлённую задачу или None при конфликте (HTTP 409)."""
+        Обновляет updated_at и возвращает задачу. Если ни одна строка не изменена, возвращает None."""
         raise NotImplementedError
 
 
