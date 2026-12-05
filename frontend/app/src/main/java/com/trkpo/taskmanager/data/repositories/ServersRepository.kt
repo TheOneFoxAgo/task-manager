@@ -11,6 +11,7 @@ class ServersRepository @Inject constructor(
 ) {
     fun list(): Flow<List<ServerWithIsAdmin>> = serversDao.list()
 
+    suspend fun link(id: Long): String? = serversDao.link(id)
     suspend fun create(server: String): Long {
         serversDao.create(Server(0, server))
         return serversDao.id(server)!!

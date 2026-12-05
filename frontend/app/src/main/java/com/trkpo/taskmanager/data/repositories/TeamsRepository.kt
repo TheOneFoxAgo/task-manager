@@ -12,6 +12,7 @@ class TeamsRepository @Inject constructor(
     private val serversRepository: ServersRepository,
 ) {
     fun list(): Flow<List<TeamWithRoleIsAdmin>> = teamDao.list()
+    fun get(teamId: Long): Flow<Team> = teamDao.get(teamId)
     suspend fun create(
         server: String,
         name: String,

@@ -24,6 +24,10 @@ interface TeamDao {
 
     @Query("SELECT serverId FROM teams WHERE id = :id")
     suspend fun serverId(id: Long): Long
+
+    @Query("SELECT * FROM teams WHERE id = :id")
+    fun get(id: Long): Flow<Team>
+
     @Query("SELECT EXISTS(SELECT 1 FROM sessions WHERE teamId = :teamId)")
     suspend fun hasAssociatedRoles(teamId: Long): Boolean
     @Query(
