@@ -44,4 +44,6 @@ class SessionRepository @Inject constructor(
         sessionDao.delete(id)
         teamsRepository.tryDelete(teamId)
     }
+
+    suspend fun team(sessionId: Long): Long = sessionDao.teamId(sessionId)
 }

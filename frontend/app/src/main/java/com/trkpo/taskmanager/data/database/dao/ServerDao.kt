@@ -31,7 +31,8 @@ interface ServerDao {
     )
     suspend fun hasAssociatedAdmins(id: Long): Boolean
 
-    @Query("""
+    @Query(
+        """
         SELECT EXISTS(
             SELECT 1 FROM servers JOIN teams ON servers.id = teams.serverId
             WHERE servers.id = :id

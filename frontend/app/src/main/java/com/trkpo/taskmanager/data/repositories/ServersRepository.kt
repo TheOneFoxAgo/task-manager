@@ -11,19 +11,22 @@ class ServersRepository @Inject constructor(
 ) {
     fun list(): Flow<List<ServerWithIsAdmin>> = serversDao.list()
 
+    suspend fun link(id: Long): String? = serversDao.link(id)
     suspend fun create(server: String): Long {
         serversDao.create(Server(0, server))
         return serversDao.id(server)!!
     }
+
     suspend fun hasAssociatedAdmins(server: String): Boolean {
         val serverId = serversDao.id(server) ?: return false
         return serversDao.hasAssociatedAdmins(serverId)
     }
+
     suspend fun tryDelete(serverId: Long) {
         if (
             serversDao.hasAssociatedTeams(serverId) ||
             serversDao.hasAssociatedAdmins(serverId)
-            ) {
+        ) {
             return
         }
         serversDao.delete(serverId)

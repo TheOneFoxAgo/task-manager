@@ -161,7 +161,9 @@ fun TeamCard(
                 )
             }
 
-            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            Column(Modifier
+                .weight(1f)
+                .padding(vertical = 8.dp)) {
                 Text(
                     role,
                     style = MaterialTheme.typography.labelSmall

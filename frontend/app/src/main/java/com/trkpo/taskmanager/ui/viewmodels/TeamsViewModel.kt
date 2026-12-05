@@ -14,7 +14,7 @@ import javax.inject.Inject
 class TeamsViewModel @Inject constructor(
     val teamsRepository: TeamsRepository,
     val authRepository: AuthRepository,
-): ViewModel() {
+) : ViewModel() {
     fun list(): Flow<List<TeamWithRoleIsAdmin>> = teamsRepository.list()
     fun logout(sessionId: Long) = viewModelScope.launch {
         authRepository.sessionLogout(sessionId)

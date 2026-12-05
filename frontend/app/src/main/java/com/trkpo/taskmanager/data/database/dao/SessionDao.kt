@@ -21,7 +21,6 @@ interface SessionDao {
     suspend fun teamId(id: Long): Long
 
 
-
     @Query(
         """
         SELECT servers.link AS server, sessions.role AS role,
