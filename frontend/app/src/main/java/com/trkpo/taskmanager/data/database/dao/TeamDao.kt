@@ -30,6 +30,7 @@ interface TeamDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM sessions WHERE teamId = :teamId)")
     suspend fun hasAssociatedRoles(teamId: Long): Boolean
+
     @Query(
         """
             SELECT sessions.id AS roleId, sessions.role, teams.id AS teamId,

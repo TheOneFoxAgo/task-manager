@@ -16,15 +16,17 @@ class ServersRepository @Inject constructor(
         serversDao.create(Server(0, server))
         return serversDao.id(server)!!
     }
+
     suspend fun hasAssociatedAdmins(server: String): Boolean {
         val serverId = serversDao.id(server) ?: return false
         return serversDao.hasAssociatedAdmins(serverId)
     }
+
     suspend fun tryDelete(serverId: Long) {
         if (
             serversDao.hasAssociatedTeams(serverId) ||
             serversDao.hasAssociatedAdmins(serverId)
-            ) {
+        ) {
             return
         }
         serversDao.delete(serverId)

@@ -3,8 +3,6 @@ package com.trkpo.taskmanager.data.repositories
 import com.trkpo.taskmanager.data.network.requests.AdminLoginRequest
 import com.trkpo.taskmanager.data.network.requests.LoginByLinkRequest
 import com.trkpo.taskmanager.data.network.services.AuthService
-import com.trkpo.taskmanager.data.security.EncryptionManager
-import java.security.MessageDigest
 import javax.inject.Inject
 
 class AuthRepository @Inject constructor(
@@ -21,13 +19,13 @@ class AuthRepository @Inject constructor(
         val token = link.substring(delimiter + 1)
         val response = authService.loginByLink(server, token, LoginByLinkRequest(password))
         return sessionRepository.create(
-           server = server,
-           role = response.memberName,
-           teamName = response.teamName,
-           description = null,
-           members = null,
-           password = password
-       )
+            server = server,
+            role = response.memberName,
+            teamName = response.teamName,
+            description = null,
+            members = null,
+            password = password
+        )
     }
 
     suspend fun adminLogin(server: String, login: String, password: String) {

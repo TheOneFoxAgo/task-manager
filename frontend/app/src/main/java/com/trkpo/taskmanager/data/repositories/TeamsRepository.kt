@@ -20,15 +20,18 @@ class TeamsRepository @Inject constructor(
         members: List<Member>?,
     ): Long {
         val serverId = serversRepository.create(server)
-        teamDao.create(Team(
-            id = 0,
-            serverId = serverId,
-            name = name,
-            description = description,
-            members = members,
-        ))
+        teamDao.create(
+            Team(
+                id = 0,
+                serverId = serverId,
+                name = name,
+                description = description,
+                members = members,
+            )
+        )
         return teamDao.id(name)
     }
+
     suspend fun tryDelete(id: Long) {
         if (teamDao.hasAssociatedRoles(id)) {
             return

@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -145,12 +143,12 @@ fun TeamInfoRender(
                 Text(
                     team.description ?: "",
                     style = MaterialTheme.typography.bodyLarge
-                    )
+                )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
                 Text(
                     stringResource(R.string.team_members),
                     style = MaterialTheme.typography.titleLarge,
-                    )
+                )
                 if (team.members != null) {
                     LazyColumn(Modifier.padding(start = 16.dp)) {
                         items(team.members.size, key = { team.members[it].name }) {
