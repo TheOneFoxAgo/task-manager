@@ -107,15 +107,17 @@ fun CreateTeamRender(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    onCreate(
-                        server.text.toString(),
-                        TeamCreateRequest(
-                            name = name.text.toString(),
-                            description = description.text.toString(),
-                            members = members.values.map { it.text.toString() }.toSet(),
-                            creatorName = creator.text.toString()
+                    if (serverIdx != null) {
+                        onCreate(
+                            server.text.toString(),
+                            TeamCreateRequest(
+                                name = name.text.toString(),
+                                description = description.text.toString(),
+                                members = members.values.map { it.text.toString() }.toSet(),
+                                creatorName = creator.text.toString()
+                            )
                         )
-                    )
+                    }
                 }
             ) {
                 Row(
@@ -206,7 +208,9 @@ fun CreateTeamRender(
                         label = { Text(stringResource(R.string.member_name)) },
                         trailingIcon = {
                             IconButton(onClick = {
-                                members.remove(key)
+                                if (keys.size > 1) {
+                                    members.remove(key)
+                                }
                             }) {
                                 Icon(
                                     painterResource(R.drawable.ic_cancel),
@@ -214,6 +218,7 @@ fun CreateTeamRender(
                                 )
                             }
                         },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
