@@ -37,7 +37,51 @@ services:
       - database
     restart: "no"
 
+  backend:
+    build:
+      context: ./backend
+    environment:
+      <<: *postgres-connection
+      DATABASE_URL: "host=db port=5432"
+      TASK_MANAGER_ADMIN_CONFIG: /config/config.json
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: ${ADMIN_CONFIG_DIR:-./deploy/local/admins}
+        target: /config
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - proxy
+      - database
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ./deploy/nginx
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTPS_BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - type: bind
+        source: ${TLS_CERT_DIR:-./deploy/local/tls}
+        target: /etc/nginx/tls
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - proxy
+    restart: unless-stopped
+
 networks:
+  proxy:
   database:
     internal: true
 
