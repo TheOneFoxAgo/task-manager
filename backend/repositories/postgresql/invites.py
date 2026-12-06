@@ -22,6 +22,19 @@ class PostgresInviteRepository(PostgresRepository[Invite, UUID], InviteRepositor
         with self._db.get_connection() as conn:
             conn.execute("DELETE FROM invite WHERE member_id = %s", (member_id,))
 
+    def get_invite_info(self, token_hash: str) -> dict[str, str] | None:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                """
+                SELECT t.name AS "teamName", m.name AS "memberName"
+                FROM invite AS i
+                JOIN team_member AS m ON m.id = i.member_id
+                JOIN team AS t ON t.id = m.team_id
+                WHERE i.token_hash = %s
+                """,
+                (token_hash,),
+            ).fetchone()
+
     def lock_invited_member(self, token_hash: str):
         """Read invitation details and serialize password setup within a transaction."""
         with self._db.get_connection() as conn:
