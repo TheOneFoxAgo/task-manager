@@ -18,6 +18,32 @@ class TeamMemberAccess:
     is_admin: bool
 
 
+def current_member_ids(request: Request) -> list[UUID] | JSONResponse:
+    """Identify the caller when a request has no team or task in its path."""
+    credentials = basic_credentials(request.headers.get("authorization", ""))
+    if credentials is None:
+        return unauthorized_response()
+    db = request.app.state.db
+    if db is None:
+        return JSONResponse({"code": "unavailable", "message": "Database is not configured"}, status_code=503)
+    login, digest = credentials
+    members = PostgresTeamMemberRepository(db)
+    if request.app.state.authentication.verify_admin_basic(login, digest):
+        return members.member_ids_by_admin_login(login)
+    matches = [
+        member_id for member_id, stored_hash in members.member_credentials_by_name(login)
+        if password_matches(stored_hash, digest)
+    ]
+    if not matches:
+        return unauthorized_response()
+    if len(matches) > 1:
+        return JSONResponse(
+            {"code": "ambiguous_profile", "message": "Specify teamId to select a member profile"},
+            status_code=400,
+        )
+    return matches
+
+
 def _resolve_membership(
     team: Team | None,
     members: PostgresTeamMemberRepository,

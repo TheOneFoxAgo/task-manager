@@ -77,12 +77,20 @@ class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMem
             return result.rowcount > 0
 
     def password_hashes_by_name(self, name: str) -> list[str]:
+        return [stored_hash for _, stored_hash in self.member_credentials_by_name(name)]
+
+    def member_credentials_by_name(self, name: str) -> list[tuple[UUID, str]]:
         with self._db.get_connection() as conn:
             rows = conn.execute(
-                "SELECT password_hash FROM team_member WHERE name = %s AND password_hash IS NOT NULL",
+                "SELECT id, password_hash FROM team_member WHERE name = %s AND password_hash IS NOT NULL",
                 (name,),
             ).fetchall()
-            return [row["password_hash"] for row in rows]
+            return [(row["id"], row["password_hash"]) for row in rows]
+
+    def member_ids_by_admin_login(self, login: str) -> list[UUID]:
+        with self._db.get_connection() as conn:
+            rows = conn.execute("SELECT id FROM team_member WHERE admin_login = %s", (login,)).fetchall()
+            return [row["id"] for row in rows]
 
     def team_admin_member_id(self, team_id: UUID, login: str) -> Optional[UUID]:
         with self._db.get_connection() as conn:
