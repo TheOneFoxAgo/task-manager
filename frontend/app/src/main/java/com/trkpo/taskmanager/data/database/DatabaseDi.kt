@@ -17,7 +17,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class DatabaseDi {
+object DatabaseDi {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context) =
