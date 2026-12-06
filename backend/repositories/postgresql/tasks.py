@@ -8,6 +8,23 @@ from repositories.postgresql.connection import PostgresConnection
 from repositories.postgresql.postgres import PostgresRepository
 
 
+TASK_DETAILS_SQL = """
+SELECT t.id, team.name AS "teamId", t.title, t.description,
+       creator.name AS "creatorId", executor.name AS "executorId",
+       t.is_open AS "isOpen", t.updated_at AS "updatedAt",
+       ARRAY(
+           SELECT m.name FROM task_recipient AS r
+           JOIN team_member AS m ON m.id = r.member_id AND m.team_id = t.team_id
+           WHERE r.task_id = t.id AND r.team_id = t.team_id
+           ORDER BY m.name
+       ) AS "assigneeIds"
+FROM task AS t
+JOIN team ON team.id = t.team_id
+JOIN team_member AS creator ON creator.id = t.creator_id AND creator.team_id = t.team_id
+LEFT JOIN team_member AS executor ON executor.id = t.executor_id AND executor.team_id = t.team_id
+"""
+
+
 class PostgresTaskRepository(PostgresRepository[Task, UUID], TaskRepository):
     def __init__(self, db: PostgresConnection):
         super().__init__(db, "task", Task, "id")
@@ -26,22 +43,7 @@ class PostgresTaskRepository(PostgresRepository[Task, UUID], TaskRepository):
             return [self._to_entity(row) for row in rows]
 
     def list_team_task_details(self, team_id: UUID, updated_after: datetime | None) -> list[dict]:
-        query = """
-            SELECT t.id, team.name AS "teamId", t.title, t.description,
-                   creator.name AS "creatorId", executor.name AS "executorId",
-                   t.is_open AS "isOpen", t.updated_at AS "updatedAt",
-                   ARRAY(
-                       SELECT m.name FROM task_recipient AS r
-                       JOIN team_member AS m ON m.id = r.member_id AND m.team_id = t.team_id
-                       WHERE r.task_id = t.id AND r.team_id = t.team_id
-                       ORDER BY m.name
-                   ) AS "assigneeIds"
-            FROM task AS t
-            JOIN team ON team.id = t.team_id
-            JOIN team_member AS creator ON creator.id = t.creator_id AND creator.team_id = t.team_id
-            LEFT JOIN team_member AS executor ON executor.id = t.executor_id AND executor.team_id = t.team_id
-            WHERE t.team_id = %s
-        """
+        query = TASK_DETAILS_SQL + " WHERE t.team_id = %s"
         params: list[UUID | datetime] = [team_id]
         if updated_after is not None:
             query += " AND t.updated_at > %s"
@@ -49,6 +51,13 @@ class PostgresTaskRepository(PostgresRepository[Task, UUID], TaskRepository):
 
         with self._db.get_connection() as conn:
             return conn.execute(query + " ORDER BY t.updated_at, t.id", params).fetchall()
+
+    def get_task_details(self, team_id: UUID, task_id: UUID) -> dict | None:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                TASK_DETAILS_SQL + " WHERE t.team_id = %s AND t.id = %s",
+                (team_id, task_id),
+            ).fetchone()
 
     def list_completed_by_executor(
         self, executor_id: UUID, limit: int = 50, offset: int = 0

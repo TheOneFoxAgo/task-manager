@@ -113,3 +113,14 @@ def list_tasks(teamId: Name, data: TaskListRequest, request: Request):
             return access
         tasks = PostgresTaskRepository(request.app.state.db)
         return tasks.list_team_task_details(access.team_id, data.updatedAfter)
+
+
+@router.get("/api/v1/tasks/{taskId}", response_model=TaskResponse)
+def get_task(taskId: UUID, request: Request):
+    with team_member_access(request, taskId) as access:
+        if isinstance(access, JSONResponse):
+            return access
+        task = PostgresTaskRepository(request.app.state.db).get_task_details(access.team_id, taskId)
+        if task is None:
+            return JSONResponse({"code": "not_found", "message": "Task not found"}, status_code=404)
+        return task

@@ -16,6 +16,14 @@ class PostgresTeamRepository(PostgresRepository[Team, UUID], TeamRepository):
             row = conn.execute("SELECT * FROM team WHERE name = %s", (name,)).fetchone()
             return self._to_entity(row) if row is not None else None
 
+    def get_for_task(self, task_id: UUID) -> Optional[Team]:
+        with self._db.get_connection() as conn:
+            row = conn.execute(
+                "SELECT team.* FROM team JOIN task ON task.team_id = team.id WHERE task.id = %s",
+                (task_id,),
+            ).fetchone()
+            return self._to_entity(row) if row is not None else None
+
 
 class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMemberRepository):
     def __init__(self, db: PostgresConnection):
