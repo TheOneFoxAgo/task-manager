@@ -20,7 +20,7 @@ class AdminRepository @Inject constructor(
             throw IllegalArgumentException("Can't login to the same server twice")
         }
         val encrypted = encryptionManager.encrypt(toSHA256hex(password))
-        val serverId = serversRepository.create(server)
+        val serverId = serversRepository.addRemote(server)
         adminDao.create(Admin(serverId, login, encrypted.cipherText, encrypted.iv))
     }
 

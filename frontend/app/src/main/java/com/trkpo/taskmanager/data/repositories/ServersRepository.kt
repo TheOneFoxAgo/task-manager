@@ -10,9 +10,10 @@ class ServersRepository @Inject constructor(
     private val serversDao: ServerDao,
 ) {
     fun list(): Flow<List<ServerWithIsAdmin>> = serversDao.list()
-
+    fun links(): Flow<List<String>> = serversDao.links()
+    suspend fun id(link: String): Long? = serversDao.id(link)
     suspend fun link(id: Long): String? = serversDao.link(id)
-    suspend fun create(server: String): Long {
+    suspend fun addRemote(server: String): Long {
         serversDao.create(Server(0, server))
         return serversDao.id(server)!!
     }

@@ -18,6 +18,9 @@ interface ServerDao {
     @Query("SELECT link FROM servers WHERE id = :id")
     suspend fun link(id: Long): String?
 
+    @Query("SELECT link FROM servers")
+    fun links(): Flow<List<String>>
+
     @Query("SELECT id FROM servers WHERE link = :link")
     suspend fun id(link: String): Long?
 

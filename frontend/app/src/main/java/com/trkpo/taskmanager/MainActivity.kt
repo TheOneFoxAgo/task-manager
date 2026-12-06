@@ -21,6 +21,7 @@ import com.trkpo.taskmanager.PrimaryAppDestinations.IN_PROGRESS
 import com.trkpo.taskmanager.PrimaryAppDestinations.SERVERS
 import com.trkpo.taskmanager.PrimaryAppDestinations.TEAMS
 import com.trkpo.taskmanager.ui.pages.AdminLogin
+import com.trkpo.taskmanager.ui.pages.CreateTeam
 import com.trkpo.taskmanager.ui.pages.InitPage
 import com.trkpo.taskmanager.ui.pages.LoginByLink
 import com.trkpo.taskmanager.ui.pages.Servers
@@ -28,6 +29,7 @@ import com.trkpo.taskmanager.ui.pages.TeamInfo
 import com.trkpo.taskmanager.ui.pages.Teams
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
+import com.trkpo.taskmanager.ui.viewmodels.CreateTeamViewModel
 import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 import com.trkpo.taskmanager.ui.viewmodels.ServersViewModel
 import com.trkpo.taskmanager.ui.viewmodels.TeamInfoViewModel
@@ -129,7 +131,7 @@ fun TaskManagerApp() {
                 entry<Teams> {
                     val viewModel = hiltViewModel<TeamsViewModel>()
                     Teams(
-                        onCreateNewTeam = { TODO() },
+                        onCreateNewTeam = { backStack.add(NewTeam) },
                         onInfoTransition = { backStack.add(TeamInfo(it)) },
                         onBack = onBack,
                         viewModel
@@ -139,6 +141,13 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<TeamInfoViewModel>()
                     TeamInfo(
                         sessionId = it.sessionId,
+                        onBack = onBack,
+                        viewModel
+                    )
+                }
+                entry<NewTeam> {
+                    val viewModel = hiltViewModel<CreateTeamViewModel>()
+                    CreateTeam(
                         onBack = onBack,
                         viewModel
                     )

@@ -37,4 +37,6 @@
     <string name="server">Server</string>
     <string name="creator_name">Team creator name</string>
     <string name="member_name">Member name</string>
+    <string name="remove_member">Remove member</string>
+    <string name="choose_server">Choose server</string>
 </resources>
