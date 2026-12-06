@@ -13,6 +13,6 @@ data class TaskResponse(
     val isOpen: Boolean,
     val creatorId: String,
     val assigneesIds: Set<String>,
-    val executorId: String,
+    val executorId: String?,
     val updatedAt: LocalDate,
 )

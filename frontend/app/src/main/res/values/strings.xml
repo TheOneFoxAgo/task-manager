@@ -39,4 +39,9 @@
     <string name="member_name">Member name</string>
     <string name="remove_member">Remove member</string>
     <string name="choose_server">Choose server</string>
+    <string name="executors">Executors</string>
+    <string name="new_task">New task</string>
+    <string name="task_name">Name</string>
+    <string name="task_description">Description</string>
+    <string name="create_new_task">Create task</string>
 </resources>
