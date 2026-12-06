@@ -26,6 +26,13 @@ def basic_credentials(header: str) -> tuple[str, str] | None:
     return login, digest.lower()
 
 
+def password_matches(stored_hash: str, digest: str) -> bool:
+    try:
+        return hasher.verify(stored_hash, digest)
+    except (InvalidHashError, VerificationError):
+        return False
+
+
 def require_server_admin(request: Request) -> str | JSONResponse:
     credentials = basic_credentials(request.headers.get("authorization", ""))
     unauthorized = JSONResponse(
@@ -40,10 +47,7 @@ def require_server_admin(request: Request) -> str | JSONResponse:
         return JSONResponse({"code": "unavailable", "message": "Database is not configured"}, status_code=503)
     if not request.app.state.authentication.verify_admin_basic(login, digest):
         for stored_hash in PostgresTeamMemberRepository(db).password_hashes_by_name(login):
-            try:
-                hasher.verify(stored_hash, digest)
-            except (InvalidHashError, VerificationError):
-                continue
-            return JSONResponse({"code": "forbidden", "message": "Server admin required"}, status_code=403)
+            if password_matches(stored_hash, digest):
+                return JSONResponse({"code": "forbidden", "message": "Server admin required"}, status_code=403)
         return unauthorized
     return login
