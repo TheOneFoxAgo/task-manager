@@ -24,6 +24,7 @@ def _resolve_membership(
     login: str,
     digest: str,
     is_server_admin: bool,
+    missing_message: str,
 ) -> TeamMemberAccess | JSONResponse:
     if is_server_admin:
         if team is not None:
@@ -45,13 +46,15 @@ def _resolve_membership(
             return unauthorized_response()
 
     if team is None:
-        return JSONResponse({"code": "not_found", "message": "Team not found"}, status_code=404)
+        return JSONResponse({"code": "not_found", "message": missing_message}, status_code=404)
     return JSONResponse({"code": "forbidden", "message": "Team membership required"}, status_code=403)
 
 
 @contextmanager
-def team_member_access(request: Request, team_name: str) -> Iterator[TeamMemberAccess | JSONResponse]:
-    """Resolve the caller and run the protected operation in the same transaction."""
+def team_member_access(
+    request: Request, team_name_or_task_id: str | UUID
+) -> Iterator[TeamMemberAccess | JSONResponse]:
+    """Resolve membership by team name or task UUID in the protected operation's transaction."""
     credentials = basic_credentials(request.headers.get("authorization", ""))
     if credentials is None:
         yield unauthorized_response()
@@ -65,5 +68,13 @@ def team_member_access(request: Request, team_name: str) -> Iterator[TeamMemberA
     login, digest = credentials
     is_server_admin = request.app.state.authentication.verify_admin_basic(login, digest)
     with db.transaction():
-        team = PostgresTeamRepository(db).get_by_name(team_name)
-        yield _resolve_membership(team, PostgresTeamMemberRepository(db), login, digest, is_server_admin)
+        teams = PostgresTeamRepository(db)
+        if isinstance(team_name_or_task_id, UUID):
+            team = teams.get_for_task(team_name_or_task_id)
+            missing_message = "Task not found"
+        else:
+            team = teams.get_by_name(team_name_or_task_id)
+            missing_message = "Team not found"
+        yield _resolve_membership(
+            team, PostgresTeamMemberRepository(db), login, digest, is_server_admin, missing_message
+        )
