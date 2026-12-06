@@ -44,4 +44,11 @@
     <string name="task_name">Name</string>
     <string name="task_description">Description</string>
     <string name="create_new_task">Create task</string>
+    <string name="reject">Reject</string>
+    <string name="take_task">Take task</string>
+    <string name="done">Done!</string>
+    <string name="tasks">Tasks</string>
+    <string name="info">Information</string>
+    <string name="done_tasks">Completed tasks</string>
+    <string name="in_progress">In progress</string>
 </resources>

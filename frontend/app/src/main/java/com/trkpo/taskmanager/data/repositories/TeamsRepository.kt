@@ -23,14 +23,17 @@ class TeamsRepository @Inject constructor(
     ) {
         val serverId = serversRepository.id(server)!!
         val response = teamsService.create(serverId, request)
-        teamDao.create(Team(
-            id = 0,
-            name = response.name,
-            description = response.description,
-            serverId = serverId,
-            members = null
-        ))
+        teamDao.create(
+            Team(
+                id = 0,
+                name = response.name,
+                description = response.description,
+                serverId = serverId,
+                members = null
+            )
+        )
     }
+
     suspend fun addRemote(
         server: String,
         name: String,
