@@ -37,6 +37,21 @@ class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMem
             ).fetchall()
             return [self._to_entity(row) for row in rows]
 
+    def lock_task_members(
+        self, team_id: UUID, creator_id: UUID, recipient_names: list[str]
+    ) -> dict[UUID, str]:
+        """Keep the author and recipients stable until the task transaction commits."""
+        with self._db.get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, name FROM team_member
+                WHERE team_id = %s AND (id = %s OR name = ANY(%s))
+                ORDER BY id FOR SHARE
+                """,
+                (team_id, creator_id, recipient_names),
+            ).fetchall()
+            return {row["id"]: row["name"] for row in rows}
+
     def count_by_team(self, team_id: UUID) -> int:
         with self._db.get_connection() as conn:
             row = conn.execute(
