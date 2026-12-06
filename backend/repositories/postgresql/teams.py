@@ -52,3 +52,25 @@ class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMem
                 (member_id,),
             )
             return result.rowcount > 0
+
+    def password_hashes_by_name(self, name: str) -> list[str]:
+        with self._db.get_connection() as conn:
+            rows = conn.execute(
+                "SELECT password_hash FROM team_member WHERE name = %s AND password_hash IS NOT NULL",
+                (name,),
+            ).fetchall()
+            return [row["password_hash"] for row in rows]
+
+    def team_admin_exists(self, team_id: UUID, login: str) -> bool:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                "SELECT 1 FROM team_member WHERE team_id = %s AND admin_login = %s FOR SHARE",
+                (team_id, login),
+            ).fetchone() is not None
+
+    def set_initial_password(self, member_id: UUID, password_hash: str) -> bool:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                "UPDATE team_member SET password_hash = %s WHERE id = %s AND password_hash IS NULL",
+                (password_hash, member_id),
+            ).rowcount == 1
