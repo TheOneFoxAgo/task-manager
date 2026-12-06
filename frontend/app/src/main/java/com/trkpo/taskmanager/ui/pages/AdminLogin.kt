@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.trkpo.taskmanager.R
+import com.trkpo.taskmanager.ui.components.TaskManagerAppBar
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
 
@@ -49,22 +50,9 @@ fun AdminLoginRender(
 ) {
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painterResource(R.drawable.ic_back),
-                            contentDescription = stringResource(R.string.back_button)
-                        )
-                    }
-
-                },
-                title = {
-                    Text(
-                        stringResource(R.string.login_as_admin),
-                        textAlign = TextAlign.Center
-                    )
-                }
+            TaskManagerAppBar(
+                stringResource(R.string.login_as_admin),
+                onBack,
             )
         },
         modifier = Modifier.fillMaxSize()

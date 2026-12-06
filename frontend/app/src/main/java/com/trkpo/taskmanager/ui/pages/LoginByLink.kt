@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -16,13 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trkpo.taskmanager.R
+import com.trkpo.taskmanager.ui.components.TaskManagerAppBar
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 
@@ -47,22 +43,9 @@ fun LoginByLinkRender(
 ) {
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painterResource(R.drawable.ic_back),
-                            contentDescription = stringResource(R.string.back_button)
-                        )
-                    }
-
-                },
-                title = {
-                    Text(
-                        stringResource(R.string.login_by_link_appbar),
-                        textAlign = TextAlign.Center
-                    )
-                }
+            TaskManagerAppBar(
+                stringResource(R.string.login_by_link_appbar),
+                onBack,
             )
         },
         modifier = Modifier.fillMaxSize()

@@ -20,7 +20,7 @@ class SessionRepository @Inject constructor(
         members: List<Member>?,
         password: String
     ): Long {
-        val teamId = teamsRepository.create(
+        val teamId = teamsRepository.addRemote(
             server = server,
             name = teamName,
             description = description,

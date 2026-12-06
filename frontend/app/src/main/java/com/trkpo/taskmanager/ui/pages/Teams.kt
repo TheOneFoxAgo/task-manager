@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -27,13 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trkpo.taskmanager.R
 import com.trkpo.taskmanager.data.database.dao.TeamWithRoleIsAdmin
+import com.trkpo.taskmanager.ui.components.TaskManagerAppBar
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.TeamsViewModel
 
@@ -64,22 +63,9 @@ fun TeamsRender(
 ) {
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painterResource(R.drawable.ic_back),
-                            contentDescription = stringResource(R.string.back_button)
-                        )
-                    }
-
-                },
-                title = {
-                    Text(
-                        stringResource(R.string.teams),
-                        textAlign = TextAlign.Center
-                    )
-                }
+            TaskManagerAppBar(
+                stringResource(R.string.teams),
+                onBack,
             )
         },
         floatingActionButton = {
@@ -161,9 +147,11 @@ fun TeamCard(
                 )
             }
 
-            Column(Modifier
-                .weight(1f)
-                .padding(vertical = 8.dp)) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(vertical = 8.dp)
+            ) {
                 Text(
                     role,
                     style = MaterialTheme.typography.labelSmall
