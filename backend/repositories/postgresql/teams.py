@@ -74,3 +74,17 @@ class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMem
                 "UPDATE team_member SET password_hash = %s WHERE id = %s AND password_hash IS NULL",
                 (password_hash, member_id),
             ).rowcount == 1
+
+    def rename_by_name(self, team_id: UUID, old_name: str, new_name: str) -> bool:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                "UPDATE team_member SET name = %s WHERE team_id = %s AND name = %s",
+                (new_name, team_id, old_name),
+            ).rowcount == 1
+
+    def delete_by_name(self, team_id: UUID, name: str) -> bool:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                "DELETE FROM team_member WHERE team_id = %s AND name = %s",
+                (team_id, name),
+            ).rowcount == 1
