@@ -61,12 +61,13 @@ class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMem
             ).fetchall()
             return [row["password_hash"] for row in rows]
 
-    def team_admin_exists(self, team_id: UUID, login: str) -> bool:
+    def team_admin_member_id(self, team_id: UUID, login: str) -> Optional[UUID]:
         with self._db.get_connection() as conn:
-            return conn.execute(
-                "SELECT 1 FROM team_member WHERE team_id = %s AND admin_login = %s FOR SHARE",
+            row = conn.execute(
+                "SELECT id FROM team_member WHERE team_id = %s AND admin_login = %s FOR SHARE",
                 (team_id, login),
-            ).fetchone() is not None
+            ).fetchone()
+            return row["id"] if row else None
 
     def set_initial_password(self, member_id: UUID, password_hash: str) -> bool:
         with self._db.get_connection() as conn:

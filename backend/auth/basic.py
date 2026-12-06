@@ -33,14 +33,17 @@ def password_matches(stored_hash: str, digest: str) -> bool:
         return False
 
 
-def require_server_admin(request: Request) -> str | JSONResponse:
-    credentials = basic_credentials(request.headers.get("authorization", ""))
-    unauthorized = JSONResponse(
+def unauthorized_response() -> JSONResponse:
+    return JSONResponse(
         {"code": "unauthorized", "message": "Invalid credentials"},
         status_code=401, headers={"WWW-Authenticate": "Basic"},
     )
+
+
+def require_server_admin(request: Request) -> str | JSONResponse:
+    credentials = basic_credentials(request.headers.get("authorization", ""))
     if credentials is None:
-        return unauthorized
+        return unauthorized_response()
     login, digest = credentials
     db = request.app.state.db
     if db is None:
@@ -49,5 +52,5 @@ def require_server_admin(request: Request) -> str | JSONResponse:
         for stored_hash in PostgresTeamMemberRepository(db).password_hashes_by_name(login):
             if password_matches(stored_hash, digest):
                 return JSONResponse({"code": "forbidden", "message": "Server admin required"}, status_code=403)
-        return unauthorized
+        return unauthorized_response()
     return login
