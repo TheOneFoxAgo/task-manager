@@ -6,6 +6,12 @@ x-postgres-connection: &postgres-connection
   PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
   PGCONNECT_TIMEOUT: "5"
 
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:17-alpine
@@ -24,6 +30,8 @@ services:
       retries: 12
       start_period: 10s
     restart: unless-stopped
+    mem_limit: 512m
+    logging: *bounded-logs
 
   migrate:
     build:
@@ -36,6 +44,8 @@ services:
     networks:
       - database
     restart: "no"
+    mem_limit: 128m
+    logging: *bounded-logs
 
   backend:
     build:
@@ -60,6 +70,15 @@ services:
       - proxy
       - database
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    logging: *bounded-logs
 
   nginx:
     build:
@@ -79,6 +98,8 @@ services:
     networks:
       - proxy
     restart: unless-stopped
+    mem_limit: 128m
+    logging: *bounded-logs
 
 networks:
   proxy:
