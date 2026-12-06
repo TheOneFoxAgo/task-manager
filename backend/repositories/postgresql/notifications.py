@@ -46,9 +46,27 @@ class PostgresNotificationRepository(
             return [self._to_entity(row) for row in rows]
 
     def mark_as_read(self, notification_id: UUID, member_id: UUID) -> bool:
+        return self.mark_as_read_for_members(notification_id, [member_id])
+
+    def mark_as_read_for_members(self, notification_id: UUID, member_ids: list[UUID]) -> bool:
         with self._db.get_connection() as conn:
             result = conn.execute(
-                "UPDATE notification SET is_read = TRUE WHERE id = %s AND member_id = %s",
-                (notification_id, member_id),
+                "UPDATE notification SET is_read = TRUE WHERE id = %s AND member_id = ANY(%s::uuid[])",
+                (notification_id, member_ids),
             )
             return result.rowcount > 0
+
+    def list_details(self, member_ids: list[UUID], limit: int, offset: int) -> list[dict]:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                """
+                SELECT n.id, n.type, n.task_id AS "taskId", n.task_title AS "taskTitle",
+                       team.name AS "teamId", actor.name AS "actorId", n.is_read AS "isRead"
+                FROM notification AS n
+                JOIN team ON team.id = n.team_id
+                LEFT JOIN team_member AS actor ON actor.id = n.actor_id AND actor.team_id = n.team_id
+                WHERE n.member_id = ANY(%s::uuid[])
+                ORDER BY n.created_at DESC, n.id DESC LIMIT %s OFFSET %s
+                """,
+                (member_ids, limit, offset),
+            ).fetchall()
