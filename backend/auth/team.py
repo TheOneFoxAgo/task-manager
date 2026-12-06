@@ -11,7 +11,7 @@ def managed_team(db, members, team_name: str, login: str):
     team = PostgresTeamRepository(db).get_by_name(team_name)
     if team is None:
         return not_found()
-    if not members.team_admin_exists(team.id, login):
+    if members.team_admin_member_id(team.id, login) is None:
         return JSONResponse({"code": "forbidden", "message": "Team admin required"}, status_code=403)
     return team
 

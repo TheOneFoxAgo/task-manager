@@ -5,8 +5,9 @@ from fastapi.responses import JSONResponse
 from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, Field, StrictStr, StringConstraints, field_validator, model_validator
 
-from auth.basic import basic_credentials, password_matches, require_server_admin
+from auth.basic import require_server_admin
 from auth.team import managed_team, not_found
+from auth.team_access import team_member_access
 from models.entities import Team, TeamMember
 from repositories.postgresql.teams import PostgresTeamMemberRepository, PostgresTeamRepository
 
@@ -66,40 +67,14 @@ def post_team(data: TeamCreate, request: Request):
         result["description"] = data.description
     return result
 
+
 @router.get("/api/v1/teams/{teamId}/members")
 def list_team_members(teamId: str, request: Request):
-    credentials = basic_credentials(request.headers.get("authorization", ""))
-    unauthorized = JSONResponse(
-        {"code": "unauthorized", "message": "Invalid credentials"},
-        status_code=401, headers={"WWW-Authenticate": "Basic"},
-    )
-    if credentials is None:
-        return unauthorized
-    db = request.app.state.db
-    if db is None:
-        return JSONResponse({"code": "unavailable", "message": "Database is not configured"}, status_code=503)
-
-    login, digest = credentials
-    members = PostgresTeamMemberRepository(db)
-    with db.transaction():
-        team = PostgresTeamRepository(db).get_by_name(teamId)
-        if request.app.state.authentication.verify_admin_basic(login, digest):
-            allowed = team is not None and members.team_admin_exists(team.id, login)
-        else:
-            local = members.get_by_team_and_name(team.id, login) if team else None
-            local_hash = local.password_hash if local else None
-            allowed = bool(local_hash and password_matches(local_hash, digest))
-            if not allowed and not any(
-                password_matches(stored_hash, digest)
-                for stored_hash in members.password_hashes_by_name(login)
-                if stored_hash != local_hash
-            ):
-                return unauthorized
-        if team is None:
-            return JSONResponse({"code": "not_found", "message": "Team not found"}, status_code=404)
-        if not allowed:
-            return JSONResponse({"code": "forbidden", "message": "Team membership required"}, status_code=403)
-        return [{"name": member.name} for member in members.list_by_team(team.id)]
+    with team_member_access(request, teamId) as access:
+        if isinstance(access, JSONResponse):
+            return access
+        members = PostgresTeamMemberRepository(request.app.state.db)
+        return [{"name": member.name} for member in members.list_by_team(access.team_id)]
 
 
 class MemberInput(BaseModel):
