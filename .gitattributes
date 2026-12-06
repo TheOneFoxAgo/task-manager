@@ -1,0 +1,3 @@
+# Keep shell scripts and migration checksums consistent across platforms.
+*.sh text eol=lf
+backend/migrations/*.sql text eol=lf
