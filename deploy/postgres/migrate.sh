@@ -16,9 +16,11 @@ fi
 
 script=$(mktemp)
 trap 'rm -f "$script"' EXIT
+previous_version=
 
 {
     printf '%s\n' \
+        'SELECT pg_advisory_xact_lock(30104, 1);' \
         'CREATE TABLE IF NOT EXISTS public.schema_migrations (' \
         '    version TEXT PRIMARY KEY,' \
         '    filename TEXT NOT NULL UNIQUE,' \
@@ -42,14 +44,24 @@ trap 'rm -f "$script"' EXIT
         esac
 
         version=${name%%_*}
+        if [ "$version" = "$previous_version" ]; then
+            echo "Duplicate migration version: $version" >&2
+            exit 1
+        fi
+        previous_version=$version
+
         checksum=$(sha256sum "$file")
         checksum=${checksum%% *}
 
-        printf "SELECT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '%s') AS applied %s\n" \
-            "$version" '\gset'
+        printf "SELECT\n  EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '%s') AS applied,\n  EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '%s' AND (filename <> '%s' OR checksum <> '%s')) AS checksum_mismatch,\n  EXISTS (SELECT 1 FROM public.schema_migrations WHERE version > '%s') AS later_applied %s\n" \
+            "$version" "$version" "$name" "$checksum" "$version" '\gset'
 
-        printf '%s\n' '\if :applied'
+        printf '%s\n' '\if :checksum_mismatch'
+        printf "DO \$\$ BEGIN RAISE EXCEPTION 'Applied migration has changed: %s'; END; \$\$;\n" "$name"
+        printf '%s\n' '\elif :applied'
         printf '\\echo Already applied %s\n' "$name"
+        printf '%s\n' '\elif :later_applied'
+        printf "DO \$\$ BEGIN RAISE EXCEPTION 'Out-of-order migration: %s'; END; \$\$;\n" "$name"
         printf '%s\n' '\else'
         printf '\\echo Applying %s\n' "$name"
         printf '\\i %s\n' "$name"
@@ -57,6 +69,8 @@ trap 'rm -f "$script"' EXIT
             "$version" "$name" "$checksum"
         printf '%s\n' '\endif'
     done
+
+    printf "DO \$\$ BEGIN IF (SELECT count(*) FROM public.schema_migrations) <> %s THEN RAISE EXCEPTION 'A previously applied migration is missing'; END IF; END; \$\$;\n" "$#"
 } > "$script"
 
 psql -X --no-password --set=ON_ERROR_STOP=1 \
