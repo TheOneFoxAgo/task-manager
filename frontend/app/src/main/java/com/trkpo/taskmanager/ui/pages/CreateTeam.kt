@@ -27,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -139,8 +138,8 @@ fun CreateTeamRender(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
-            .fillMaxWidth()
-            .padding(innerPadding)
+                .fillMaxWidth()
+                .padding(innerPadding)
         ) {
             ExposedDropdownMenuBox(
                 expanded = serversExpanded,
@@ -228,7 +227,7 @@ fun PreviewCreateTeams() {
     TaskManagerTheme {
         CreateTeamRender(
             servers = listOf("https://example.com", "https://another.com"),
-            onCreate = {_, _->},
+            onCreate = { _, _ -> },
             onBack = {},
         )
     }
