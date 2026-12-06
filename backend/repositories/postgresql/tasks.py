@@ -59,6 +59,24 @@ class PostgresTaskRepository(PostgresRepository[Task, UUID], TaskRepository):
                 (team_id, task_id),
             ).fetchone()
 
+    def list_completed_details(self, executor_ids: list[UUID], limit: int, offset: int) -> list[dict]:
+        with self._db.get_connection() as conn:
+            return conn.execute(
+                TASK_DETAILS_SQL + """
+                    WHERE NOT t.is_open AND executor.id = ANY(%s::uuid[])
+                    ORDER BY t.updated_at DESC, t.id DESC LIMIT %s OFFSET %s
+                """,
+                (executor_ids, limit, offset),
+            ).fetchall()
+
+    def delete_by_creator(self, task_id: UUID, creator_id: UUID) -> Optional[Task]:
+        with self._db.get_connection() as conn:
+            row = conn.execute(
+                "DELETE FROM task WHERE id = %s AND creator_id = %s RETURNING *",
+                (task_id, creator_id),
+            ).fetchone()
+            return self._to_entity(row) if row else None
+
     def list_completed_by_executor(
         self, executor_id: UUID, limit: int = 50, offset: int = 0
     ) -> list[Task]:
