@@ -1,0 +1,3 @@
+**
+!backend/migrations/*.sql
+!deploy/postgres/migrate.sh
