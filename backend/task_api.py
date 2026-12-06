@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, field_validator
 
 from auth.team_access import TeamMemberAccess, team_member_access
 from models.entities import Notification, NotificationType, Task, TaskRecipient
@@ -30,6 +30,17 @@ class TaskCreate(BaseModel):
         if len(names) != len(set(names)):
             raise ValueError("Recipient names must be unique")
         return names
+
+
+class TaskListRequest(BaseModel):
+    updatedAfter: AwareDatetime | None
+
+    @field_validator("updatedAfter", mode="before")
+    @classmethod
+    def require_datetime_string(cls, value):
+        if value is not None and (not isinstance(value, str) or "T" not in value.upper()):
+            raise ValueError("updatedAfter must be an ISO date-time string with a timezone or null")
+        return value
 
 
 class TaskResponse(BaseModel):
@@ -93,3 +104,12 @@ def post_task(data: TaskCreate, request: Request):
         if isinstance(access, JSONResponse):
             return access
         return create_task(request.app.state.db, access, data)
+
+
+@router.post("/api/v1/tasks/list", response_model=list[TaskResponse])
+def list_tasks(teamId: Name, data: TaskListRequest, request: Request):
+    with team_member_access(request, teamId) as access:
+        if isinstance(access, JSONResponse):
+            return access
+        tasks = PostgresTaskRepository(request.app.state.db)
+        return tasks.list_team_task_details(access.team_id, data.updatedAfter)
