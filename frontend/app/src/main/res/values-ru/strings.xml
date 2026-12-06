@@ -40,4 +40,9 @@
     <string name="member_name">Имя члена команды</string>
     <string name="remove_member">Убрать участника</string>
     <string name="choose_server">Выберите сервер</string>
+    <string name="executors">Исполнители</string>
+    <string name="new_task">Новая задача</string>
+    <string name="task_name">Название</string>
+    <string name="task_description">Описание</string>
+    <string name="create_new_task">Создатть задачу</string>
 </resources>
