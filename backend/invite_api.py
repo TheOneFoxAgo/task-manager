@@ -9,9 +9,10 @@ from psycopg.errors import ForeignKeyViolation
 from pydantic import BaseModel, StringConstraints
 
 from auth.basic import require_server_admin
+from auth.team import managed_member, not_found
 from models.entities import Invite
 from repositories.postgresql.invites import PostgresInviteRepository
-from repositories.postgresql.teams import PostgresTeamMemberRepository, PostgresTeamRepository
+from repositories.postgresql.teams import PostgresTeamMemberRepository
 
 
 router = APIRouter()
@@ -20,22 +21,6 @@ hasher = PasswordHasher()
 
 class InvitePassword(BaseModel):
     password: Annotated[str, StringConstraints(strict=True, min_length=8, max_length=64)]
-
-
-def not_found():
-    return JSONResponse({"code": "not_found", "message": "Resource not found"}, status_code=404)
-
-
-def managed_member(db, members, team_name: str, member_name: str, login: str):
-    team = PostgresTeamRepository(db).get_by_name(team_name)
-    if team is None:
-        return not_found()
-    if not members.team_admin_exists(team.id, login):
-        return JSONResponse({"code": "forbidden", "message": "Team admin required"}, status_code=403)
-    member = members.get_by_team_and_name(team.id, member_name)
-    if member is None:
-        return not_found()
-    return member
 
 
 @router.post("/api/v1/teams/{teamId}/members/{memberId}/invite", status_code=201)
