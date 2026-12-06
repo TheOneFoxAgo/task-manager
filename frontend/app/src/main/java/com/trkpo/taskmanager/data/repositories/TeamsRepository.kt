@@ -2,7 +2,6 @@ package com.trkpo.taskmanager.data.repositories
 
 import com.trkpo.taskmanager.data.database.dao.TeamDao
 import com.trkpo.taskmanager.data.database.dao.TeamWithRoleIsAdmin
-import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Team
 import com.trkpo.taskmanager.data.network.requests.TeamCreateRequest
 import com.trkpo.taskmanager.data.network.services.TeamsService
@@ -22,40 +21,6 @@ class TeamsRepository @Inject constructor(
         request: TeamCreateRequest
     ) {
         val serverId = serversRepository.id(server)!!
-        val response = teamsService.create(serverId, request)
-        teamDao.create(Team(
-            id = 0,
-            name = response.name,
-            description = response.description,
-            serverId = serverId,
-            members = null
-        ))
-    }
-    suspend fun addRemote(
-        server: String,
-        name: String,
-        description: String?,
-        members: List<Member>?,
-    ): Long {
-        val serverId = serversRepository.addRemote(server)
-        teamDao.create(
-            Team(
-                id = 0,
-                serverId = serverId,
-                name = name,
-                description = description,
-                members = members,
-            )
-        )
-        return teamDao.id(name)
-    }
-
-    suspend fun tryDelete(id: Long) {
-        if (teamDao.hasAssociatedRoles(id)) {
-            return
-        }
-        val serverId = teamDao.serverId(id)
-        teamDao.delete(id)
-        serversRepository.tryDelete(serverId)
+        teamsService.create(serverId, request)
     }
 }

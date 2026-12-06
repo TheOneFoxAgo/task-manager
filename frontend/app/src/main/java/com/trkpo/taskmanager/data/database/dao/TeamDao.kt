@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TeamDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun create(team: Team)
+    suspend fun create(team: Team): Long
 
     @Update
     suspend fun update(team: Team)
@@ -19,8 +19,8 @@ interface TeamDao {
     @Query("DELETE FROM teams WHERE id = :id")
     suspend fun delete(id: Long)
 
-    @Query("SELECT id FROM teams WHERE name = :name")
-    suspend fun id(name: String): Long
+    @Query("SELECT id FROM teams WHERE name = :name AND serverId = :serverId")
+    suspend fun id(serverId: Long, name: String): Long?
 
     @Query("SELECT serverId FROM teams WHERE id = :id")
     suspend fun serverId(id: Long): Long

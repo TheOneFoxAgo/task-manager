@@ -1,9 +1,9 @@
 package com.trkpo.taskmanager.data.network
 
-import com.trkpo.taskmanager.data.network.impls.AuthServiceImpl
-import com.trkpo.taskmanager.data.network.impls.NotificationServiceImpl
-import com.trkpo.taskmanager.data.network.impls.TasksServiceImpl
-import com.trkpo.taskmanager.data.network.impls.TeamsServiceImpl
+import com.trkpo.taskmanager.data.local.RoomAuthService
+import com.trkpo.taskmanager.data.local.RoomNotificationService
+import com.trkpo.taskmanager.data.local.RoomTasksService
+import com.trkpo.taskmanager.data.local.RoomTeamsService
 import com.trkpo.taskmanager.data.network.services.AuthService
 import com.trkpo.taskmanager.data.network.services.NotificationService
 import com.trkpo.taskmanager.data.network.services.TasksService
@@ -19,17 +19,17 @@ import javax.inject.Singleton
 abstract class NetworkDi {
     @Binds
     @Singleton
-    abstract fun bindAuthService(impl: AuthServiceImpl): AuthService
+    abstract fun bindAuthService(impl: RoomAuthService): AuthService
 
     @Binds
     @Singleton
-    abstract fun bindNotificationService(impl: NotificationServiceImpl): NotificationService
+    abstract fun bindNotificationService(impl: RoomNotificationService): NotificationService
 
     @Binds
     @Singleton
-    abstract fun bindTasksService(impl: TasksServiceImpl): TasksService
+    abstract fun bindTasksService(impl: RoomTasksService): TasksService
 
     @Binds
     @Singleton
-    abstract fun bindTeamsService(impl: TeamsServiceImpl): TeamsService
+    abstract fun bindTeamsService(impl: RoomTeamsService): TeamsService
 }

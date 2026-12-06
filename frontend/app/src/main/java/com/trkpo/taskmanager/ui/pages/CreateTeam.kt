@@ -113,7 +113,8 @@ fun CreateTeamRender(
                         TeamCreateRequest(
                             name = name.text.toString(),
                             description = description.text.toString(),
-                            members = members.values.map { it.text.toString() }.toSet(),
+                            members = members.values.map { it.text.toString() }
+                                .filter { it.isNotBlank() }.toSet() + creator.text.toString(),
                             creatorName = creator.text.toString()
                         )
                     )

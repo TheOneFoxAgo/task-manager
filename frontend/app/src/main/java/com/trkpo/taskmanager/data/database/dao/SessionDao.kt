@@ -11,6 +11,15 @@ interface SessionDao {
     @Insert
     suspend fun create(session: Session): Long
 
+    @Query("SELECT id FROM sessions WHERE teamId = :teamId AND role = :role")
+    suspend fun findId(teamId: Long, role: String): Long?
+
+    @Query("DELETE FROM sessions WHERE teamId = :teamId AND role = :role")
+    suspend fun revoke(teamId: Long, role: String)
+
+    @Query("UPDATE sessions SET role = :newName WHERE teamId = :teamId AND role = :oldName")
+    suspend fun rename(teamId: Long, oldName: String, newName: String)
+
     @Update
     suspend fun update(session: Session)
 

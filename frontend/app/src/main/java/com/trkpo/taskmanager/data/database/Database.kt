@@ -1,5 +1,10 @@
 package com.trkpo.taskmanager.data.database
 
+import com.trkpo.taskmanager.data.database.dao.LocalDao
+import com.trkpo.taskmanager.data.database.model.LocalAdmin
+import com.trkpo.taskmanager.data.database.model.LocalMember
+import com.trkpo.taskmanager.data.database.model.LocalInvite
+import com.trkpo.taskmanager.data.database.model.LocalNotification
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
@@ -16,6 +21,7 @@ import com.trkpo.taskmanager.data.database.model.Team
 
 @Database(
     entities = [
+        LocalAdmin::class, LocalMember::class, LocalInvite::class, LocalNotification::class,
         Admin::class,
         Server::class,
         Session::class,
@@ -23,10 +29,11 @@ import com.trkpo.taskmanager.data.database.model.Team
         Team::class,
     ],
     exportSchema = false,
-    version = 1
+    version = 2
 )
 @ColumnTypeConverters(Converter::class)
 abstract class Database : RoomDatabase() {
+    abstract fun localDao(): LocalDao
     abstract fun adminDao(): AdminDao
     abstract fun serverDao(): ServerDao
     abstract fun sessionDao(): SessionDao

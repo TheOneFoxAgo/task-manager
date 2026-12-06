@@ -17,7 +17,7 @@ class AdminRepository @Inject constructor(
         password: String,
     ) {
         if (serversRepository.hasAssociatedAdmins(server)) {
-            throw IllegalArgumentException("Can't login to the same server twice")
+            return
         }
         val encrypted = encryptionManager.encrypt(toSHA256hex(password))
         val serverId = serversRepository.addRemote(server)

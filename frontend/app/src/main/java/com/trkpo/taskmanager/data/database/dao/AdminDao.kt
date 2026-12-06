@@ -18,7 +18,7 @@ interface AdminDao {
         """
         SELECT servers.link AS server, admin.login,
         admin.password AS password, admin.iv AS iv
-        FROM admin JOIN teams ON admin.serverId = teams.serverId
+        FROM admin
         JOIN servers ON servers.id = admin.serverId
         WHERE servers.id = :serverId
         """

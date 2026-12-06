@@ -1,7 +1,7 @@
 package com.trkpo.taskmanager.data.repositories
 
 import com.trkpo.taskmanager.data.database.dao.SessionDao
-import com.trkpo.taskmanager.data.database.model.Member
+import com.trkpo.taskmanager.data.database.dao.TeamDao
 import com.trkpo.taskmanager.data.database.model.Session
 import com.trkpo.taskmanager.data.security.EncryptionManager
 import com.trkpo.taskmanager.data.security.toSHA256hex
@@ -9,41 +9,19 @@ import javax.inject.Inject
 
 class SessionRepository @Inject constructor(
     private val sessionDao: SessionDao,
-    private val teamsRepository: TeamsRepository,
-    private val encryptionManager: EncryptionManager
+    private val teamDao: TeamDao,
+    private val servers: ServersRepository,
+    private val encryptionManager: EncryptionManager,
 ) {
-    suspend fun create(
-        server: String,
-        role: String,
-        teamName: String,
-        description: String?,
-        members: List<Member>?,
-        password: String
-    ): Long {
-        val teamId = teamsRepository.addRemote(
-            server = server,
-            name = teamName,
-            description = description,
-            members = members,
-        )
+    suspend fun create(server: String, role: String, teamName: String, password: String): Long {
+        val serverId = requireNotNull(servers.id(server))
+        val teamId = requireNotNull(teamDao.id(serverId, teamName))
+        sessionDao.findId(teamId, role)?.let { return it }
         val encrypted = encryptionManager.encrypt(toSHA256hex(password))
-        val sessionId = sessionDao.create(
-            Session(
-                0,
-                teamId,
-                role,
-                encrypted.cipherText,
-                encrypted.iv
-            )
-        )
-        return sessionId
+        return sessionDao.create(Session(0, teamId, role, encrypted.cipherText, encrypted.iv))
     }
 
-    suspend fun delete(id: Long) {
-        val teamId = sessionDao.teamId(id)
-        sessionDao.delete(id)
-        teamsRepository.tryDelete(teamId)
-    }
+    suspend fun delete(id: Long) = sessionDao.delete(id)
 
     suspend fun team(sessionId: Long): Long = sessionDao.teamId(sessionId)
 }
