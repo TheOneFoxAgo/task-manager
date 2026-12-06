@@ -44,13 +44,16 @@ import com.trkpo.taskmanager.ui.viewmodels.CreateTaskViewModel
 @Composable
 fun CreateTask(
     sessionId: Long,
-    viewModel: CreateTaskViewModel,
     onBack: () -> Unit,
+    viewModel: CreateTaskViewModel,
 ) {
     val uiState by viewModel.uiState(sessionId).collectAsStateWithLifecycle(null)
     CreateTaskRender(
         uiState = uiState,
-        onCreate = {viewModel.createTask(sessionId, it)},
+        onCreate = {
+            viewModel.createTask(sessionId, it)
+            onBack()
+        },
         onBack = onBack
     )
 }

@@ -18,7 +18,7 @@ object LoginByLink : NavKey, ServersCategory
 object AdminLogin : NavKey, ServersCategory
 
 @Serializable
-object NewTask : NavKey, TeamsCategory
+data class NewTask(val sessionId: Long) : NavKey, TeamsCategory
 
 @Serializable
 object Teams : NavKey, TeamsCategory
