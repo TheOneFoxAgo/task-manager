@@ -12,6 +12,7 @@ from auth.service import DEFAULT_CONFIG_PATH, AuthenticationService
 
 
 from repositories.postgresql.connection import PostgresConnection
+from invite_api import router as invite_router
 from team_api import router as team_router
 
 
@@ -36,6 +37,7 @@ def create_app(config_path: str | Path = DEFAULT_CONFIG_PATH) -> FastAPI:
     authentication = AuthenticationService(config_path)
     app.state.authentication = authentication
     app.include_router(team_router)
+    app.include_router(invite_router)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, error: RequestValidationError) -> JSONResponse:
