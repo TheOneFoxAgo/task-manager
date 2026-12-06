@@ -1,0 +1,110 @@
+x-postgres-connection: &postgres-connection
+  PGHOST: db
+  PGPORT: "5432"
+  PGDATABASE: ${POSTGRES_DB:-taskmanager}
+  PGUSER: ${POSTGRES_USER:-taskmanager}
+  PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  PGCONNECT_TIMEOUT: "5"
+
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taskmanager}
+      POSTGRES_USER: ${POSTGRES_USER:-taskmanager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+    mem_limit: 512m
+    logging: *bounded-logs
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/postgres/Dockerfile
+    environment: *postgres-connection
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - database
+    restart: "no"
+    mem_limit: 128m
+    logging: *bounded-logs
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      <<: *postgres-connection
+      DATABASE_URL: "host=db port=5432"
+      TASK_MANAGER_ADMIN_CONFIG: /config/config.json
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: ${ADMIN_CONFIG_DIR:-./deploy/local/admins}
+        target: /config
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - proxy
+      - database
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    logging: *bounded-logs
+
+  nginx:
+    build:
+      context: ./deploy/nginx
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTPS_BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - type: bind
+        source: ${TLS_CERT_DIR:-./deploy/local/tls}
+        target: /etc/nginx/tls
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - proxy
+    restart: unless-stopped
+    mem_limit: 128m
+    logging: *bounded-logs
+
+networks:
+  proxy:
+  database:
+    internal: true
+
+volumes:
+  postgres-data:
