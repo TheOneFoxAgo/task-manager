@@ -50,7 +50,7 @@ fun TaskCard(
             MaterialTheme.colorScheme.surfaceDim
         }
     ) {
-        Column(Modifier.padding(8.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {

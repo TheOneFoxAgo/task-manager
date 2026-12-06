@@ -20,6 +20,8 @@ interface SessionDao {
     @Query("SELECT teamId FROM sessions WHERE id = :id")
     suspend fun teamId(id: Long): Long
 
+    @Query("SELECT role FROM sessions WHERE id = :id")
+    suspend fun role(id: Long): String
 
     @Query(
         """

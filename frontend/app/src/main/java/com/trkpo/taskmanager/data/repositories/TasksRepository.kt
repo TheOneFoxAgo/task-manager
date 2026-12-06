@@ -5,6 +5,8 @@ import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Task
 import com.trkpo.taskmanager.data.network.requests.TaskCreateRequest
 import com.trkpo.taskmanager.data.network.services.TasksService
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class TasksRepository @Inject constructor(
@@ -27,4 +29,23 @@ class TasksRepository @Inject constructor(
             )
         )
     }
+    suspend fun delete(sessionId: Long, taskId: String) {
+            tasksService.delete(sessionId, taskId)
+            taskDao.delete(taskId)
+        }
+    suspend fun take(sessionId: Long, taskId: String) {
+        val response = tasksService.take(sessionId, taskId)
+        taskDao.update(response.toEntity())
+    }
+
+    fun relevant(member: Member): Flow<List<Task>> = taskDao.open().map {
+        it.filter { task ->
+            task.creatorId == member || (task.executorId == null && task.assigneesIds.contains(
+                member
+            ))
+        }
+    }
+    fun inProgress(member: Member): Flow<List<Task>> = taskDao.inProgress(member)
+    fun done(member: Member): Flow<List<Task>> = taskDao.done(member)
+
 }

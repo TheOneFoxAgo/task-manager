@@ -47,4 +47,6 @@
     <string name="reject">Reject</string>
     <string name="take_task">Take task</string>
     <string name="done">Done!</string>
+    <string name="tasks">Tasks</string>
+    <string name="info">Information</string>
 </resources>

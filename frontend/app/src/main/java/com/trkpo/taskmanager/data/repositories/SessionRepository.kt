@@ -46,4 +46,5 @@ class SessionRepository @Inject constructor(
     }
 
     suspend fun team(sessionId: Long): Long = sessionDao.teamId(sessionId)
+    suspend fun role(sessionId: Long): String = sessionDao.role(sessionId)
 }
