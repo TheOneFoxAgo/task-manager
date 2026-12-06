@@ -124,3 +124,55 @@ def get_task(taskId: UUID, request: Request):
         if task is None:
             return JSONResponse({"code": "not_found", "message": "Task not found"}, status_code=404)
         return task
+
+
+def record_executor_change(
+    db: PostgresConnection, task: Task, actor_id: UUID, event: NotificationType
+) -> dict:
+    PostgresNotificationRepository(db).create(Notification(
+        member_id=task.creator_id,
+        team_id=task.team_id,
+        task_id=task.id,
+        task_title=task.title,
+        actor_id=actor_id,
+        type=event,
+    ))
+    details = PostgresTaskRepository(db).get_task_details(task.team_id, task.id)
+    if details is None:
+        raise RuntimeError("Updated task is missing from its team")
+    return details
+
+
+@router.post("/api/v1/tasks/{taskId}/take", response_model=TaskResponse)
+def take_task(taskId: UUID, request: Request):
+    with team_member_access(request, taskId) as access:
+        if isinstance(access, JSONResponse):
+            return access
+        db = request.app.state.db
+        tasks = PostgresTaskRepository(db)
+        task = tasks.take_task(taskId, access.member_id)
+        if task is not None:
+            return record_executor_change(db, task, access.member_id, NotificationType.TASK_TAKEN)
+        if tasks.read(taskId) is None:
+            return JSONResponse({"code": "not_found", "message": "Task not found"}, status_code=404)
+        if not PostgresTaskRecipientRepository(db).is_recipient(taskId, access.member_id):
+            return JSONResponse({"code": "forbidden", "message": "Task recipient required"}, status_code=403)
+        return JSONResponse({"code": "conflict", "message": "Task is not available"}, status_code=409)
+
+
+@router.post("/api/v1/tasks/{taskId}/decline", response_model=TaskResponse)
+def decline_task(taskId: UUID, request: Request):
+    with team_member_access(request, taskId) as access:
+        if isinstance(access, JSONResponse):
+            return access
+        db = request.app.state.db
+        tasks = PostgresTaskRepository(db)
+        task = tasks.decline_task(taskId, access.member_id)
+        if task is not None:
+            return record_executor_change(db, task, access.member_id, NotificationType.TASK_DECLINED)
+        current = tasks.read(taskId)
+        if current is None:
+            return JSONResponse({"code": "not_found", "message": "Task not found"}, status_code=404)
+        if current.executor_id is not None and current.executor_id != access.member_id:
+            return JSONResponse({"code": "forbidden", "message": "Task executor required"}, status_code=403)
+        return JSONResponse({"code": "conflict", "message": "Task is not in progress"}, status_code=409)
