@@ -1,6 +1,7 @@
 package com.trkpo.taskmanager.data.database
 
 import com.trkpo.taskmanager.data.database.dao.LocalDao
+import com.trkpo.taskmanager.data.database.model.LocalTaskTeam
 import com.trkpo.taskmanager.data.database.model.LocalAdmin
 import com.trkpo.taskmanager.data.database.model.LocalMember
 import com.trkpo.taskmanager.data.database.model.LocalInvite
@@ -26,10 +27,11 @@ import com.trkpo.taskmanager.data.database.model.Team
         Server::class,
         Session::class,
         Task::class,
+        LocalTaskTeam::class,
         Team::class,
     ],
     exportSchema = false,
-    version = 2
+    version = 3
 )
 @ColumnTypeConverters(Converter::class)
 abstract class Database : RoomDatabase() {

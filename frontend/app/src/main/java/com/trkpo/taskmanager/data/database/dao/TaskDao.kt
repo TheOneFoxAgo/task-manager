@@ -20,32 +20,33 @@ interface TaskDao {
     @Delete
     suspend fun delete(task: Task)
 
-    @Query("SELECT * FROM tasks WHERE isOpen = 1 AND localTeamId = (SELECT teamId FROM sessions WHERE id = :sessionId)")
+    @Query("""SELECT t.* FROM tasks t JOIN local_task_teams link ON link.taskId = t.id
+              JOIN sessions s ON s.teamId = link.teamId WHERE s.id = :sessionId AND t.isOpen = 1""")
     fun open(sessionId: Long): Flow<List<Task>>
 
     @Query(
         """
-        SELECT * FROM tasks WHERE isOpen = 0 AND executorId IN (
-            SELECT role FROM sessions WHERE sessions.teamId = tasks.localTeamId
-        )
+        SELECT t.* FROM tasks t JOIN local_task_teams link ON link.taskId = t.id
+        JOIN sessions s ON s.teamId = link.teamId AND s.role = t.executorId
+        WHERE t.isOpen = 0
         """
     )
     fun done(): Flow<List<Task>>
 
     @Query(
         """
-        SELECT * FROM tasks WHERE isOpen = 1 AND executorId IN (
-            SELECT role FROM sessions WHERE sessions.teamId = tasks.localTeamId
-        )
+        SELECT t.* FROM tasks t JOIN local_task_teams link ON link.taskId = t.id
+        JOIN sessions s ON s.teamId = link.teamId AND s.role = t.executorId
+        WHERE t.isOpen = 1
         """
     )
     fun inProgress(): Flow<List<Task>>
 
     @Query(
         """
-            SELECT sessions.id FROM tasks
-            JOIN sessions ON sessions.teamId = tasks.localTeamId AND sessions.role = tasks.executorId
-            WHERE tasks.id = :id
+            SELECT s.id FROM tasks t JOIN local_task_teams link ON link.taskId = t.id
+            JOIN sessions s ON s.teamId = link.teamId AND s.role = t.executorId
+            WHERE t.id = :id
         """
     )
     suspend fun executorSession(id: String): Long?

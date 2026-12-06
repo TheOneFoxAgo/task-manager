@@ -22,7 +22,7 @@ object DatabaseDi {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context) =
         Room.databaseBuilder<Database>(context, name = "database")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .setDriver(AndroidSQLiteDriver()).build()
 
     @Provides

@@ -17,5 +17,4 @@ data class Task(
     val assigneesIds: List<Member>,
     val executorId: Member?,
     val updatedAt: LocalDate,
-    val localTeamId: Long? = null,
 )

@@ -43,8 +43,9 @@ class RoomTasksService @Inject constructor(private val db: Database) : TasksServ
         val members = dao.members(team.id).associateBy { it.name }
         val recipients = names.map { requireNotNull(members[it]) { "Unknown recipient" } }
         val task = Task(UUID.randomUUID().toString(), team.name, request.title, request.description,
-            true, Member(actor.name), names.map(::Member), null, today(), team.id)
+            true, Member(actor.name), names.map(::Member), null, today())
         db.taskDao().create(task)
+        dao.insert(LocalTaskTeam(task.id, team.id))
         for (recipient in recipients) notify(recipient.id, actor.id, task, "task_created")
         task.response()
     }

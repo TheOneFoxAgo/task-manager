@@ -13,6 +13,7 @@ interface LocalDao {
     @Insert suspend fun insert(member: LocalMember): Long
     @Insert suspend fun insert(invite: LocalInvite)
     @Insert suspend fun insert(notification: LocalNotification)
+    @Insert suspend fun insert(link: LocalTaskTeam)
     @Update suspend fun update(member: LocalMember)
 
     @Query("SELECT * FROM local_admins WHERE server = :server")
@@ -45,10 +46,12 @@ interface LocalDao {
     @Query("DELETE FROM local_members WHERE id = :id")
     suspend fun deleteMember(id: Long)
 
-    @Query("SELECT * FROM tasks WHERE localTeamId = :teamId ORDER BY updatedAt, id")
+    @Query("""SELECT t.* FROM tasks t JOIN local_task_teams link ON link.taskId = t.id
+              WHERE link.teamId = :teamId ORDER BY t.updatedAt, t.id""")
     suspend fun tasks(teamId: Long): List<Task>
 
-    @Query("SELECT * FROM tasks WHERE localTeamId = :teamId AND id = :id")
+    @Query("""SELECT t.* FROM tasks t JOIN local_task_teams link ON link.taskId = t.id
+              WHERE link.teamId = :teamId AND t.id = :id""")
     suspend fun task(teamId: Long, id: String): Task?
 
     @Query("""SELECT n.id, n.type, n.taskId, n.taskTitle, t.name AS teamId,
