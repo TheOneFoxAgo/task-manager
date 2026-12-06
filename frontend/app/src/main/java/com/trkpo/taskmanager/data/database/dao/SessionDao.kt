@@ -23,6 +23,8 @@ interface SessionDao {
     @Query("SELECT role FROM sessions WHERE id = :id")
     suspend fun role(id: Long): String
 
+    @Query("SELECT role FROM sessions")
+    suspend fun roles(): List<String>
     @Query(
         """
         SELECT servers.link AS server, sessions.role AS role,

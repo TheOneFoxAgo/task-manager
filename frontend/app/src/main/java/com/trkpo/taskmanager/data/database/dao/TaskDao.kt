@@ -22,11 +22,11 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE isOpen = 1")
     fun open(): Flow<List<Task>>
 
-    @Query("SELECT * FROM tasks WHERE isOpen = 0 AND executorId = :member")
-    fun done(member: Member): Flow<List<Task>>
+    @Query("SELECT * FROM tasks WHERE isOpen = 0 AND executorId IN (:roles)")
+    fun done(roles: List<Member>): Flow<List<Task>>
 
-    @Query("SELECT * FROM tasks WHERE isOpen = 1 AND executorId = :member")
-    fun inProgress(member: Member): Flow<List<Task>>
+    @Query("SELECT * FROM tasks WHERE isOpen = 1 AND executorId IN (:roles)")
+    fun inProgress(roles: List<Member>): Flow<List<Task>>
 
     @Query("UPDATE tasks SET executorId = :member WHERE id = :id")
     suspend fun markAsInProgress(id: Long, member: Member)

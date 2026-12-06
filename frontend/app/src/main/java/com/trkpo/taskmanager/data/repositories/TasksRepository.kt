@@ -45,7 +45,7 @@ class TasksRepository @Inject constructor(
             ))
         }
     }
-    fun inProgress(member: Member): Flow<List<Task>> = taskDao.inProgress(member)
-    fun done(member: Member): Flow<List<Task>> = taskDao.done(member)
+    fun inProgress(members: List<Member>): Flow<List<Task>> = taskDao.inProgress(members)
+    fun done(members: List<Member>): Flow<List<Task>> = taskDao.done(members)
 
 }

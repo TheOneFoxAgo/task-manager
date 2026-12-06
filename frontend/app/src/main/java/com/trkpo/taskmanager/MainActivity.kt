@@ -23,6 +23,7 @@ import com.trkpo.taskmanager.PrimaryAppDestinations.TEAMS
 import com.trkpo.taskmanager.ui.pages.AdminLogin
 import com.trkpo.taskmanager.ui.pages.CreateTask
 import com.trkpo.taskmanager.ui.pages.CreateTeam
+import com.trkpo.taskmanager.ui.pages.DoneTasks
 import com.trkpo.taskmanager.ui.pages.InitPage
 import com.trkpo.taskmanager.ui.pages.LoginByLink
 import com.trkpo.taskmanager.ui.pages.Servers
@@ -33,6 +34,7 @@ import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
 import com.trkpo.taskmanager.ui.viewmodels.CreateTaskViewModel
 import com.trkpo.taskmanager.ui.viewmodels.CreateTeamViewModel
+import com.trkpo.taskmanager.ui.viewmodels.DoneTasksViewModel
 import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 import com.trkpo.taskmanager.ui.viewmodels.ServersViewModel
 import com.trkpo.taskmanager.ui.viewmodels.TasksViewModel
@@ -170,6 +172,13 @@ fun TaskManagerApp() {
                         sessionId = it.sessionId,
                         onNewTask = { backStack.add(NewTask(it.sessionId)) },
                         onInfoTransition = { backStack.add(TeamInfo(it.sessionId)) },
+                        onBack = onBack,
+                        viewModel = viewModel,
+                    )
+                }
+                entry<Done> {
+                    val viewModel = hiltViewModel<DoneTasksViewModel>()
+                    DoneTasks(
                         onBack = onBack,
                         viewModel = viewModel,
                     )
