@@ -52,3 +52,11 @@ class PostgresTeamMemberRepository(PostgresRepository[TeamMember, UUID], TeamMem
                 (member_id,),
             )
             return result.rowcount > 0
+
+    def password_hashes_by_name(self, name: str) -> list[str]:
+        with self._db.get_connection() as conn:
+            rows = conn.execute(
+                "SELECT password_hash FROM team_member WHERE name = %s AND password_hash IS NOT NULL",
+                (name,),
+            ).fetchall()
+            return [row["password_hash"] for row in rows]
