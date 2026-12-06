@@ -1,0 +1,11 @@
+# Local deployment configuration and secrets
+/.env
+/.env.*
+!/.env.example
+/deploy/local/
+
+# Local Python development
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
