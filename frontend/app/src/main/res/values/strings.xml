@@ -49,5 +49,6 @@
     <string name="done">Done!</string>
     <string name="tasks">Tasks</string>
     <string name="info">Information</string>
-    <string name="done_tasks">Done tasks</string>
+    <string name="done_tasks">Completed tasks</string>
+    <string name="in_progress">In progress</string>
 </resources>

@@ -12,6 +12,7 @@ import javax.inject.Inject
 class TasksRepository @Inject constructor(
     val tasksService: TasksService,
     val taskDao: TaskDao,
+    val sessionRepository: SessionRepository,
 ) {
     suspend fun create(sessionId: Long, request: TaskCreateRequest) {
         val response = tasksService.createTask(sessionId, request)
@@ -29,12 +30,28 @@ class TasksRepository @Inject constructor(
             )
         )
     }
+
     suspend fun delete(sessionId: Long, taskId: String) {
-            tasksService.delete(sessionId, taskId)
-            taskDao.delete(taskId)
-        }
+        tasksService.delete(sessionId, taskId)
+        taskDao.delete(taskId)
+    }
+
     suspend fun take(sessionId: Long, taskId: String) {
         val response = tasksService.take(sessionId, taskId)
+        taskDao.update(response.toEntity())
+    }
+
+    suspend fun reject(taskId: String) {
+        val team = taskDao.team(taskId)
+        val sessionId = sessionRepository.findForTeam(team.id)
+        val response = tasksService.decline(sessionId, taskId)
+        taskDao.update(response.toEntity())
+    }
+
+    suspend fun markAsDone(taskId: String) {
+        val team = taskDao.team(taskId)
+        val sessionId = sessionRepository.findForTeam(team.id)
+        val response = tasksService.complete(sessionId, taskId)
         taskDao.update(response.toEntity())
     }
 
@@ -45,7 +62,7 @@ class TasksRepository @Inject constructor(
             ))
         }
     }
-    fun inProgress(members: List<Member>): Flow<List<Task>> = taskDao.inProgress(members)
-    fun done(members: List<Member>): Flow<List<Task>> = taskDao.done(members)
 
+    fun inProgress(): Flow<List<Task>> = taskDao.inProgress()
+    fun done(): Flow<List<Task>> = taskDao.done()
 }

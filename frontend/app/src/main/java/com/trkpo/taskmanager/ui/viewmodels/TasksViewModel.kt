@@ -37,11 +37,13 @@ class TasksViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null,
     )
+
     fun delete(sessionId: Long, taskId: String) {
         viewModelScope.launch {
             tasksRepository.delete(sessionId, taskId)
         }
     }
+
     fun take(sessionId: Long, taskId: String) {
         viewModelScope.launch {
             tasksRepository.take(sessionId, taskId)

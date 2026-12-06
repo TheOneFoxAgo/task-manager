@@ -34,7 +34,7 @@ fun TaskManagerAppBar(
             )
         },
         actions = {
-            if (onInfo!= null) {
+            if (onInfo != null) {
                 IconButton(onClick = onInfo) {
                     Icon(
                         painterResource(R.drawable.ic_info),
