@@ -14,6 +14,7 @@ import com.trkpo.taskmanager.R
 fun TaskManagerAppBar(
     title: String,
     onBack: (() -> Unit)? = null,
+    onInfo: (() -> Unit)? = null,
 ) {
     CenterAlignedTopAppBar(
         navigationIcon = {
@@ -31,6 +32,16 @@ fun TaskManagerAppBar(
                 title,
                 textAlign = TextAlign.Center
             )
+        },
+        actions = {
+            if (onInfo != null) {
+                IconButton(onClick = onInfo) {
+                    Icon(
+                        painterResource(R.drawable.ic_info),
+                        contentDescription = stringResource(R.string.info)
+                    )
+                }
+            }
         }
     )
 }

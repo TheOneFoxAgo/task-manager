@@ -22,6 +22,7 @@ class CreateTeamViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = listOf()
     )
+
     fun createTeam(server: String, request: TeamCreateRequest) {
         viewModelScope.launch {
             teamsRepository.create(server, request)

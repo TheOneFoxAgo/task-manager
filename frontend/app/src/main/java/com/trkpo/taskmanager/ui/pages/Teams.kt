@@ -39,7 +39,7 @@ import com.trkpo.taskmanager.ui.viewmodels.TeamsViewModel
 @Composable
 fun Teams(
     onCreateNewTeam: () -> Unit,
-    onInfoTransition: (Long) -> Unit,
+    onTasksTransition: (Long) -> Unit,
     onBack: () -> Unit,
     viewModel: TeamsViewModel,
 ) {
@@ -47,7 +47,7 @@ fun Teams(
     TeamsRender(
         uiState,
         onCreateNewTeam = onCreateNewTeam,
-        onInfoTransition = onInfoTransition,
+        onTasksTransition = onTasksTransition,
         onLogout = viewModel::logout,
         onBack = onBack,
     )
@@ -57,7 +57,7 @@ fun Teams(
 fun TeamsRender(
     uiState: List<TeamWithRoleIsAdmin>,
     onCreateNewTeam: () -> Unit,
-    onInfoTransition: (Long) -> Unit,
+    onTasksTransition: (Long) -> Unit,
     onLogout: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -103,7 +103,7 @@ fun TeamsRender(
                     description = teamWithRole.description ?: "",
                     role = teamWithRole.role,
                     isAdmin = teamWithRole.isAdmin,
-                    onInfoTransition = { onInfoTransition(teamWithRole.teamId) },
+                    onTasksTransition = { onTasksTransition(teamWithRole.roleId) },
                     onLogout = { onLogout(teamWithRole.roleId) },
                     modifier = Modifier
                         .padding(8.dp)
@@ -120,7 +120,7 @@ fun TeamCard(
     description: String,
     role: String,
     isAdmin: Boolean,
-    onInfoTransition: () -> Unit,
+    onTasksTransition: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -168,7 +168,7 @@ fun TeamCard(
                 )
             }
 
-            IconButton(onClick = onInfoTransition) {
+            IconButton(onClick = onTasksTransition) {
                 Icon(
                     painterResource(R.drawable.ic_forward),
                     contentDescription = stringResource(R.string.goto_teams_description),
@@ -213,7 +213,7 @@ fun PreviewTeams() {
             onBack = {},
             onLogout = {},
             onCreateNewTeam = {},
-            onInfoTransition = {},
+            onTasksTransition = {}
         )
     }
 

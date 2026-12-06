@@ -23,17 +23,23 @@ import com.trkpo.taskmanager.PrimaryAppDestinations.TEAMS
 import com.trkpo.taskmanager.ui.pages.AdminLogin
 import com.trkpo.taskmanager.ui.pages.CreateTask
 import com.trkpo.taskmanager.ui.pages.CreateTeam
+import com.trkpo.taskmanager.ui.pages.DoneTasks
+import com.trkpo.taskmanager.ui.pages.InProgress
 import com.trkpo.taskmanager.ui.pages.InitPage
 import com.trkpo.taskmanager.ui.pages.LoginByLink
 import com.trkpo.taskmanager.ui.pages.Servers
+import com.trkpo.taskmanager.ui.pages.Tasks
 import com.trkpo.taskmanager.ui.pages.TeamInfo
 import com.trkpo.taskmanager.ui.pages.Teams
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.AdminLoginViewModel
 import com.trkpo.taskmanager.ui.viewmodels.CreateTaskViewModel
 import com.trkpo.taskmanager.ui.viewmodels.CreateTeamViewModel
+import com.trkpo.taskmanager.ui.viewmodels.DoneTasksViewModel
+import com.trkpo.taskmanager.ui.viewmodels.InProgressViewModel
 import com.trkpo.taskmanager.ui.viewmodels.LoginByLinkViewModel
 import com.trkpo.taskmanager.ui.viewmodels.ServersViewModel
+import com.trkpo.taskmanager.ui.viewmodels.TasksViewModel
 import com.trkpo.taskmanager.ui.viewmodels.TeamInfoViewModel
 import com.trkpo.taskmanager.ui.viewmodels.TeamsViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -134,7 +140,7 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<TeamsViewModel>()
                     Teams(
                         onCreateNewTeam = { backStack.add(NewTeam) },
-                        onInfoTransition = { backStack.add(TeamInfo(it)) },
+                        onTasksTransition = { backStack.add(Tasks(it)) },
                         onBack = onBack,
                         viewModel
                     )
@@ -158,6 +164,30 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<CreateTaskViewModel>()
                     CreateTask(
                         sessionId = it.sessionId,
+                        onBack = onBack,
+                        viewModel
+                    )
+                }
+                entry<Tasks> {
+                    val viewModel = hiltViewModel<TasksViewModel>()
+                    Tasks(
+                        sessionId = it.sessionId,
+                        onNewTask = { backStack.add(NewTask(it.sessionId)) },
+                        onInfoTransition = { backStack.add(TeamInfo(it.sessionId)) },
+                        onBack = onBack,
+                        viewModel = viewModel,
+                    )
+                }
+                entry<Done> {
+                    val viewModel = hiltViewModel<DoneTasksViewModel>()
+                    DoneTasks(
+                        onBack = onBack,
+                        viewModel = viewModel,
+                    )
+                }
+                entry<InProgress> {
+                    val viewModel = hiltViewModel<InProgressViewModel>()
+                    InProgress(
                         onBack = onBack,
                         viewModel
                     )

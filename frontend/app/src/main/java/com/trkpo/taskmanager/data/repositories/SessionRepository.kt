@@ -24,4 +24,6 @@ class SessionRepository @Inject constructor(
     suspend fun delete(id: Long) = sessionDao.delete(id)
 
     suspend fun team(sessionId: Long): Long = sessionDao.teamId(sessionId)
+    suspend fun role(sessionId: Long): String = sessionDao.role(sessionId)
+    suspend fun findForTeam(teamId: Long): Long = sessionDao.findForTeam(teamId)
 }

@@ -44,5 +44,12 @@
     <string name="new_task">Новая задача</string>
     <string name="task_name">Название</string>
     <string name="task_description">Описание</string>
-    <string name="create_new_task">Создатть задачу</string>
+    <string name="create_new_task">Создать задачу</string>
+    <string name="reject">Отказаться</string>
+    <string name="take_task">Взять в работу</string>
+    <string name="done">Готово!</string>
+    <string name="tasks">Задачи</string>
+    <string name="info">Информация</string>
+    <string name="done_tasks">Выполненные задачи</string>
+    <string name="in_progress">Задачи в работе</string>
 </resources>
