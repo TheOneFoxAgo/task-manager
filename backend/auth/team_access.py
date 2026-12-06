@@ -18,8 +18,14 @@ class TeamMemberAccess:
     is_admin: bool
 
 
-def current_member_ids(request: Request) -> list[UUID] | JSONResponse:
+def current_member_ids(request: Request, team_name: str | None = None) -> list[UUID] | JSONResponse:
     """Identify the caller when a request has no team or task in its path."""
+    if team_name is not None:
+        with team_member_access(request, team_name) as access:
+            if isinstance(access, JSONResponse):
+                return access
+            return [access.member_id]
+
     credentials = basic_credentials(request.headers.get("authorization", ""))
     if credentials is None:
         return unauthorized_response()
