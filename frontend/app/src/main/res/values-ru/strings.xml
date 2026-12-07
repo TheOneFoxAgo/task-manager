@@ -40,7 +40,7 @@
     <string name="member_name">Имя члена команды</string>
     <string name="remove_member">Убрать участника</string>
     <string name="choose_server">Выберите сервер</string>
-    <string name="executors">Исполнители</string>
+    <string name="executors">Исполнители:</string>
     <string name="new_task">Новая задача</string>
     <string name="task_name">Название</string>
     <string name="task_description">Описание</string>
@@ -52,4 +52,17 @@
     <string name="info">Информация</string>
     <string name="done_tasks">Выполненные задачи</string>
     <string name="in_progress">Задачи в работе</string>
+    <string name="action_failed">Не удалось выполнить действие</string>
+    <string name="invalid_title">Укажи название задачи длиной от 1 до 100 символов</string>
+    <string name="invalid_description">Описание может содержать до 2000 символов</string>
+    <string name="choose_recipient">Выбери хотя бы одного получателя</string>
+    <string name="session_required">Войди на сервер заново</string>
+    <string name="admin_required">Требуется вход администратора</string>
+    <string name="required_team_fields">Выбери сервер и укажи имя команды и создателя</string>
+    <string name="saving">Сохраняем…</string>
+    <string name="retry_action">Повторить</string>
+    <string name="no_recipients">В команде нет получателей</string>
+    <string name="http_status">HTTP %1$d</string>
+    <string name="http_status_message">HTTP %1$d — %2$s</string>
+    <string name="team_name_label">Название команды:</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -90,8 +91,8 @@ fun CreateTaskRender(
     } else if (uiState.memberLoadError != null) {
         Scaffold(topBar = topBar) { paddingValues ->
             Column(Modifier.padding(paddingValues + PaddingValues(24.dp))) {
-                Text(uiState.memberLoadError, color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = onRetry) { Text("Повторить") }
+                Text(uiState.memberLoadError.text(), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.retry_action)) }
             }
         }
     } else {
@@ -126,7 +127,7 @@ fun CreateTaskRender(
                             contentDescription = null
                         )
                         Spacer(Modifier.size(8.dp))
-                        Text(if (status == CreateTaskViewModel.Status.Saving) "Сохраняем…"
+                        Text(if (status == CreateTaskViewModel.Status.Saving) stringResource(R.string.saving)
                             else stringResource(R.string.create_new_task))
                     }
                 }
@@ -154,15 +155,15 @@ fun CreateTaskRender(
                     )
                 )
                 if (status is CreateTaskViewModel.Status.Failed) {
-                    Text(status.message, color = MaterialTheme.colorScheme.error)
+                    Text(status.message.text(), color = MaterialTheme.colorScheme.error)
                 }
                 HorizontalDivider(Modifier.padding(16.dp))
                 Text(
-                    stringResource(R.string.executors) + ":",
+                    stringResource(R.string.executors),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.align(Alignment.Start)
                 )
-                if (members.isEmpty()) Text("В команде нет получателей")
+                if (members.isEmpty()) Text(stringResource(R.string.no_recipients))
                 members.forEachIndexed { index, member ->
                     MemberCard(
                         member = member,

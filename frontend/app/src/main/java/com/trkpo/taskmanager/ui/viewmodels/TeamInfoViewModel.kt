@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.viewmodels
 
+import com.trkpo.taskmanager.ui.UiError
+import com.trkpo.taskmanager.ui.toUiError
 import androidx.lifecycle.ViewModel
 import com.trkpo.taskmanager.data.database.dao.AdminDao
 import androidx.lifecycle.viewModelScope
@@ -20,9 +22,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TeamInfoViewModel @Inject constructor(
-    val sessionRepository: SessionRepository,
-    val teamsRepository: TeamsRepository,
-    val membersRepository: MembersRepository,
+    private val sessionRepository: SessionRepository,
+    private val teamsRepository: TeamsRepository,
+    private val membersRepository: MembersRepository,
     private val adminDao: AdminDao,
 ) : ViewModel() {
     private val _inviteState = MutableStateFlow<Invite?>(null)
@@ -57,7 +59,7 @@ class TeamInfoViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                Invite.Failed(error.message ?: "Не удалось создать приглашение")
+                Invite.Failed(error.toUiError())
             }
             if (_inviteState.value == Invite.Loading) {
                 _inviteState.value = result
@@ -72,7 +74,7 @@ class TeamInfoViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _inviteState.value = Invite.Failed(error.message ?: "Не удалось выполнить действие")
+                _inviteState.value = Invite.Failed(error.toUiError())
             }
         }
     }
@@ -103,6 +105,6 @@ class TeamInfoViewModel @Inject constructor(
     sealed interface Invite {
         object Loading : Invite
         data class Done(val link: String) : Invite
-        data class Failed(val message: String) : Invite
+        data class Failed(val message: UiError) : Invite
     }
 }

@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.viewmodels
 
+import com.trkpo.taskmanager.ui.UiError
+import com.trkpo.taskmanager.ui.toUiError
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.network.requests.TaskCreateRequest
@@ -23,9 +25,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CreateTaskViewModel @Inject constructor(
-    val sessionRepository: SessionRepository,
-    val teamsRepository: TeamsRepository,
-    val tasksRepository: TasksRepository,
+    private val sessionRepository: SessionRepository,
+    private val teamsRepository: TeamsRepository,
+    private val tasksRepository: TasksRepository,
     private val membersRepository: MembersRepository,
 ) : ViewModel() {
     fun uiState(sessionId: Long): StateFlow<UiState?> = flow {
@@ -36,7 +38,7 @@ class CreateTaskViewModel @Inject constructor(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            emit(UiState(emptyList(), team.name, "Не удалось загрузить участников. ${error.message.orEmpty()}".trim()))
+            emit(UiState(emptyList(), team.name, error.toUiError()))
             return@flow
         }
         emitAll(
@@ -59,9 +61,9 @@ class CreateTaskViewModel @Inject constructor(
     fun createTask(sessionId: Long, request: TaskCreateRequest) {
         if (_status.value == Status.Saving || _status.value == Status.Created) return
         val validationError = when {
-            request.title.isBlank() || request.title.length > 100 -> "Укажи название задачи длиной от 1 до 100 символов"
-            (request.description?.length ?: 0) > 2000 -> "Описание может содержать до 2000 символов"
-            request.assigneeIds.isEmpty() -> "Выбери хотя бы одного получателя"
+            request.title.isBlank() || request.title.length > 100 -> UiError.Local.InvalidTitle
+            (request.description?.length ?: 0) > 2000 -> UiError.Local.InvalidDescription
+            request.assigneeIds.isEmpty() -> UiError.Local.ChooseRecipient
             else -> null
         }
         if (validationError != null) {
@@ -76,7 +78,7 @@ class CreateTaskViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _status.value = Status.Failed(error.message ?: "Не удалось создать задачу")
+                _status.value = Status.Failed(error.toUiError())
             }
         }
     }
@@ -85,12 +87,12 @@ class CreateTaskViewModel @Inject constructor(
         data object Ready : Status
         data object Saving : Status
         data object Created : Status
-        data class Failed(val message: String) : Status
+        data class Failed(val message: UiError) : Status
     }
 
     data class UiState(
         val members: List<String>,
         val team: String,
-        val memberLoadError: String? = null,
+        val memberLoadError: UiError? = null,
     )
 }

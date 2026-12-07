@@ -23,6 +23,8 @@ import kotlin.io.encoding.Base64
 
 class ApiHttpException(val status: Int, val serverMessage: String?) : IOException("HTTP $status")
 
+class MissingCredentials(val admin: Boolean) : IOException()
+
 @Serializable
 private data class ApiError(val message: String? = null)
 
@@ -98,7 +100,7 @@ class Client @Inject constructor(
         body: String?,
         query: Map<String, String> = emptyMap(),
     ): String {
-        val credentials = sessionDao.credentials(sessionId) ?: throw IOException("Войди на сервер заново")
+        val credentials = sessionDao.credentials(sessionId) ?: throw MissingCredentials(admin = false)
         val password = encryptionManager.decrypt(credentials.password, credentials.iv)
         return makeRequestRaw(
             credentials.server,
@@ -119,7 +121,7 @@ class Client @Inject constructor(
         method: String,
         body: String?,
     ): String {
-        val credentials = adminDao.credentials(serverId) ?: throw IOException("Требуется вход администратора")
+        val credentials = adminDao.credentials(serverId) ?: throw MissingCredentials(admin = true)
         val password = encryptionManager.decrypt(credentials.password, credentials.iv)
         return makeRequestRaw(
             credentials.server,
@@ -141,13 +143,14 @@ class Client @Inject constructor(
         headers: Headers = Headers.headersOf(),
         query: Map<String, String> = emptyMap(),
     ): String {
-        val url = server.toHttpUrl()
+        val requestUrl = server.toHttpUrl()
             .newBuilder()
             .addPathSegments(url)
+            // Encode names as query parameters, including spaces, & and #.
             .apply { query.forEach { (name, value) -> addQueryParameter(name, value) } }
             .build()
         val request = Request(
-            url = url,
+            url = requestUrl,
             body = body?.toRequestBody(JSON)
                 ?: if (method == "POST") ByteArray(0).toRequestBody() else null,
             method = method,

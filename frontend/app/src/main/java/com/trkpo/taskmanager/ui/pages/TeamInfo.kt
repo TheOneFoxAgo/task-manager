@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,7 +115,7 @@ fun TeamInfoRender(
                     )
             ) {
                 Text(
-                    stringResource(R.string.team_name) + ":",
+                    stringResource(R.string.team_name_label),
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(
@@ -234,7 +235,7 @@ fun InviteDialog(
                 }
 
                 is TeamInfoViewModel.Invite.Loading -> CircularProgressIndicator()
-                is TeamInfoViewModel.Invite.Failed -> Text(invite.message)
+                is TeamInfoViewModel.Invite.Failed -> Text(invite.message.text())
             }
         }
     }

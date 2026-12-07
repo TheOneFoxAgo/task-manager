@@ -7,6 +7,7 @@ import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Team
 import com.trkpo.taskmanager.data.network.requests.TeamCreateRequest
 import com.trkpo.taskmanager.data.network.services.TeamsService
+import com.trkpo.taskmanager.data.network.MissingCredentials
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -23,8 +24,8 @@ class TeamsRepository @Inject constructor(
         server: String,
         request: TeamCreateRequest
     ) {
-        val serverId = checkNotNull(serversRepository.id(server)) { "Сервер не найден" }
-        val adminLogin = checkNotNull(adminDao.credentials(serverId)) { "Требуется вход администратора" }.login
+        val serverId = checkNotNull(serversRepository.id(server))
+        val adminLogin = adminDao.credentials(serverId)?.login ?: throw MissingCredentials(admin = true)
         val response = teamsService.create(serverId, request)
         teamDao.saveCreatedTeam(
             Team(

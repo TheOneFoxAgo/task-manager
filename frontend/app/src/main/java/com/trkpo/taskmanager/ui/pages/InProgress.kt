@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
@@ -40,7 +41,7 @@ fun InProgress(
         onReject = { viewModel.reject(it) },
         onDone = { viewModel.markAsDone(it) },
         onBack = onBack,
-        error = error
+        error = error?.text()
     )
 }
 

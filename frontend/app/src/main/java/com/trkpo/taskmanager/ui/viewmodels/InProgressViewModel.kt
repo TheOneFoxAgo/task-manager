@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.viewmodels
 
+import com.trkpo.taskmanager.ui.UiError
+import com.trkpo.taskmanager.ui.toUiError
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.database.model.Task
@@ -16,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class InProgressViewModel @Inject constructor(
-    val tasksRepository: TasksRepository,
+    private val tasksRepository: TasksRepository,
 ) : ViewModel() {
     val uiState: Flow<List<Task>?> =
         tasksRepository.inProgress()
@@ -26,7 +28,7 @@ class InProgressViewModel @Inject constructor(
                 initialValue = null,
             )
 
-    private val _error = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<UiError?>(null)
     val error = _error.asStateFlow()
     private val pending = mutableSetOf<String>()
 
@@ -43,7 +45,7 @@ class InProgressViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _error.value = error.message ?: "Не удалось изменить задачу"
+                _error.value = error.toUiError()
             } finally {
                 pending.remove(id)
             }

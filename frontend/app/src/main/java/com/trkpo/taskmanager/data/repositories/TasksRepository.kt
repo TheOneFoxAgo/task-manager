@@ -42,7 +42,7 @@ class TasksRepository @Inject constructor(
     }
 
     private suspend fun executorSession(taskId: String): Long =
-        checkNotNull(taskDao.executorSessionId(taskId)) { "Не найдена сессия исполнителя задачи" }
+        checkNotNull(taskDao.executorSessionId(taskId))
 
     suspend fun refresh(sessionId: Long, teamName: String) {
         val tasks = tasksService.tasksList(sessionId, teamName, TaskListRequest(null))

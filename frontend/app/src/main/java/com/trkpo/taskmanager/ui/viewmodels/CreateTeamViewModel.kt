@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.viewmodels
 
+import com.trkpo.taskmanager.ui.UiError
+import com.trkpo.taskmanager.ui.toUiError
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.network.requests.TeamCreateRequest
@@ -18,7 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CreateTeamViewModel @Inject constructor(
     serversRepository: ServersRepository,
-    val teamsRepository: TeamsRepository,
+    private val teamsRepository: TeamsRepository,
 ) : ViewModel() {
     val uiState: Flow<List<String>> = serversRepository.links().stateIn(
         scope = viewModelScope,
@@ -39,7 +41,7 @@ class CreateTeamViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _status.value = Status.Failed(error.message ?: "Не удалось создать команду")
+                _status.value = Status.Failed(error.toUiError())
             }
         }
     }
@@ -48,6 +50,6 @@ class CreateTeamViewModel @Inject constructor(
         data object Ready : Status
         data object Saving : Status
         data object Created : Status
-        data class Failed(val message: String) : Status
+        data class Failed(val message: UiError) : Status
     }
 }

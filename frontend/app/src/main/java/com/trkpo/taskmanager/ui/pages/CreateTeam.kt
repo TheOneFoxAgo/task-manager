@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
+import com.trkpo.taskmanager.ui.UiError
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -88,7 +90,7 @@ fun CreateTeamRender(
             0 to TextFieldState()
         )
     }
-    var formError by remember { mutableStateOf<String?>(null) }
+    var formError by remember { mutableStateOf<UiError?>(null) }
     val keys by remember {
         derivedStateOf { members.keys.toList() }
     }
@@ -116,7 +118,7 @@ fun CreateTeamRender(
                     val teamName = name.text.toString().trim()
                     val creatorName = creator.text.toString().trim()
                     if (selectedServer == null || teamName.isBlank() || creatorName.isBlank()) {
-                        formError = "Выбери сервер и укажи имя команды и создателя"
+                        formError = UiError.Local.RequiredTeamFields
                     } else {
                         formError = null
                         onCreate(
@@ -141,7 +143,7 @@ fun CreateTeamRender(
                         contentDescription = null
                     )
                     Spacer(Modifier.size(8.dp))
-                    Text(if (status == CreateTeamViewModel.Status.Saving) "Сохраняем…"
+                    Text(if (status == CreateTeamViewModel.Status.Saving) stringResource(R.string.saving)
                         else stringResource(R.string.create_new_team))
                 }
             }
@@ -156,7 +158,7 @@ fun CreateTeamRender(
                 .fillMaxWidth()
                 .padding(innerPadding)
         ) {
-            if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
+            if (error != null) Text(error.text(), color = MaterialTheme.colorScheme.error)
             ExposedDropdownMenuBox(
                 expanded = serversExpanded,
                 onExpandedChange = { serversExpanded = it }
