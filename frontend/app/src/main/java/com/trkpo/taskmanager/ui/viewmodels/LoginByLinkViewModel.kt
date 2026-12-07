@@ -4,9 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.repositories.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -14,16 +13,16 @@ import javax.inject.Inject
 class LoginByLinkViewModel @Inject constructor(
     private val auth: AuthRepository,
 ) : ViewModel() {
-    private val _uiState = Channel<UiState>(Channel.BUFFERED)
-    val uiState: Flow<UiState> = _uiState.receiveAsFlow()
+    private val _uiState: MutableStateFlow<UiState> = MutableStateFlow(UiState.Init)
+    val uiState: Flow<UiState> = _uiState
     fun login(link: String, password: String) {
         viewModelScope.launch {
             try {
-                _uiState.send(UiState.Waiting)
+                _uiState.value = UiState.Waiting
                 val id = auth.loginByLink(link, password)
-                _uiState.send(UiState.Done(id))
+                _uiState.value = UiState.Done(id)
             } catch (_: Exception) {
-                _uiState.send(UiState.Init)
+                _uiState.value = UiState.Init
             }
         }
     }

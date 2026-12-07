@@ -7,5 +7,5 @@ data class TeamResponse(
     val name: String,
     val description: String?,
     val isAdmin: Boolean,
-    val memberCount: Int,
+    val membersCount: Int,
 )
