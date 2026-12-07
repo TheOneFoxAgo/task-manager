@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Task
+import com.trkpo.taskmanager.data.network.ApiHttpException
 import com.trkpo.taskmanager.data.repositories.SessionRepository
 import com.trkpo.taskmanager.data.repositories.TasksRepository
 import com.trkpo.taskmanager.data.repositories.TeamsRepository
