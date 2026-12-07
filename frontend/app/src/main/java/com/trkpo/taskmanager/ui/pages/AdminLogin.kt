@@ -40,8 +40,8 @@ fun AdminLogin(
 @Composable
 fun AdminLoginRender(
     uiState: AdminLoginViewModel.UiState,
-    onBack: () -> Unit = {},
-    onLogin: (String, String, String) -> Unit = { _, _, _ -> }
+    onBack: () -> Unit,
+    onLogin: (String, String, String) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -95,6 +95,10 @@ fun AdminLoginRender(
 @Composable
 fun PreviewAdminLogin() {
     TaskManagerTheme {
-        AdminLoginRender(AdminLoginViewModel.UiState.Init)
+        AdminLoginRender(
+            uiState = AdminLoginViewModel.UiState.Init,
+            onBack = {},
+            onLogin = { _, _, _ -> },
+        )
     }
 }

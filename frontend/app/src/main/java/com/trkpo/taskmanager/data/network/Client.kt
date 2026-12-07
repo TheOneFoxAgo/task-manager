@@ -141,7 +141,8 @@ class Client @Inject constructor(
             method = method,
             headers = headers
         )
-        return awaitResponse(request)
+        val res = awaitResponse(request)
+        return res.ifBlank {"{}"}
     }
 
     private suspend fun awaitResponse(request: Request) = suspendCancellableCoroutine { cont ->
@@ -151,7 +152,7 @@ class Client @Inject constructor(
             }
 
             override fun onResponse(call: Call, response: Response) {
-                cont.resume(response.body.toString())
+                cont.resume(response.body.string())
             }
         })
     }
