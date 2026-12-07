@@ -2,7 +2,9 @@ package com.trkpo.taskmanager.data.network.responses
 
 import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Task
-import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 import kotlinx.serialization.Serializable
 
@@ -14,9 +16,9 @@ data class TaskResponse(
     val description: String?,
     val isOpen: Boolean,
     val creatorId: String,
-    val assigneesIds: Set<String>,
+    val assigneeIds: List<String>,
     val executorId: String?,
-    val updatedAt: LocalDate,
+    val updatedAt: String,
 ) {
     fun toEntity(): Task = Task(
         id = id,
@@ -25,8 +27,8 @@ data class TaskResponse(
         description = description,
         isOpen = isOpen,
         creatorId = Member(creatorId),
-        assigneesIds = assigneesIds.map { Member(it) },
+        assigneesIds = assigneeIds.map { Member(it) },
         executorId = executorId?.let { Member(it) },
-        updatedAt = updatedAt
+        updatedAt = Instant.parse(updatedAt).toLocalDateTime(TimeZone.UTC).date
     )
 }

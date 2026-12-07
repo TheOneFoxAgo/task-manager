@@ -11,6 +11,9 @@ interface AdminDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun create(admin: Admin)
 
+    @Query("SELECT EXISTS(SELECT 1 FROM admin WHERE serverId = :serverId)")
+    suspend fun hasCredentials(serverId: Long): Boolean
+
     @Query("DELETE FROM admin WHERE serverId = :serverId")
     suspend fun delete(serverId: Long)
 
@@ -22,7 +25,7 @@ interface AdminDao {
         WHERE servers.id = :serverId
         """
     )
-    suspend fun credentials(serverId: Long): AdminCredentials
+    suspend fun credentials(serverId: Long): AdminCredentials?
 }
 
 class AdminCredentials(

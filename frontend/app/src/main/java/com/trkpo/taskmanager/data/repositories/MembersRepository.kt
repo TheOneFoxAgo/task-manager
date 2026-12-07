@@ -62,8 +62,8 @@ class MembersRepository @Inject constructor(
     }
 
     suspend fun generateInvite(team: Team, name: String): String {
+        val server = checkNotNull(serversRepository.link(team.serverId)) { "Сервер команды не найден" }
         val token = teamsService.createInviteLink(team.serverId, team.name, name).token
-        val server = serversRepository.link(team.serverId)
-        return "$server/$token"
+        return "${server.trimEnd('/')}/$token"
     }
 }

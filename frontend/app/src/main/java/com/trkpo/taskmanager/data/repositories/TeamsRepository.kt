@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.data.repositories
 
+import com.trkpo.taskmanager.data.database.dao.AdminDao
 import com.trkpo.taskmanager.data.database.dao.TeamDao
 import com.trkpo.taskmanager.data.database.dao.TeamWithRoleIsAdmin
 import com.trkpo.taskmanager.data.database.model.Member
@@ -11,6 +12,7 @@ import javax.inject.Inject
 
 class TeamsRepository @Inject constructor(
     private val teamDao: TeamDao,
+    private val adminDao: AdminDao,
     private val teamsService: TeamsService,
     private val serversRepository: ServersRepository,
 ) {
@@ -21,16 +23,19 @@ class TeamsRepository @Inject constructor(
         server: String,
         request: TeamCreateRequest
     ) {
-        val serverId = serversRepository.id(server)!!
+        val serverId = checkNotNull(serversRepository.id(server)) { "Сервер не найден" }
+        val adminLogin = checkNotNull(adminDao.credentials(serverId)) { "Требуется вход администратора" }.login
         val response = teamsService.create(serverId, request)
-        teamDao.create(
+        teamDao.saveCreatedTeam(
             Team(
                 id = 0,
                 name = response.name,
                 description = response.description,
                 serverId = serverId,
-                members = null
-            )
+                members = request.members.map { Member(it) }
+            ),
+            request.creatorName,
+            adminLogin
         )
     }
 
@@ -50,7 +55,7 @@ class TeamsRepository @Inject constructor(
                 members = members,
             )
         )
-        return teamDao.id(name)
+        return teamDao.id(name, serverId)
     }
 
     suspend fun tryDelete(id: Long) {

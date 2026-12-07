@@ -128,7 +128,7 @@ object TaskCardDefaults {
         onClick: () -> Unit,
     ) {
         IconButton(
-            onClick = {},
+            onClick = onClick,
             colors = IconButtonDefaults.iconButtonColors(
                 containerColor = MaterialTheme.colorScheme.error,
                 contentColor = MaterialTheme.colorScheme.onError

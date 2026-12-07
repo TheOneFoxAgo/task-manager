@@ -23,7 +23,7 @@ import com.trkpo.taskmanager.data.database.model.Team
         Team::class,
     ],
     exportSchema = false,
-    version = 1
+    version = 2
 )
 @ColumnTypeConverters(Converter::class)
 abstract class Database : RoomDatabase() {

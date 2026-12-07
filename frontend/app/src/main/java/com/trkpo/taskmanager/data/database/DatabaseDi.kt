@@ -2,6 +2,9 @@ package com.trkpo.taskmanager.data.database
 
 import android.content.Context
 import androidx.room3.Room
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.trkpo.taskmanager.data.database.dao.AdminDao
 import com.trkpo.taskmanager.data.database.dao.ServerDao
@@ -18,11 +21,19 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseDi {
+    private val creatorSessionMigration = object : Migration(1, 2) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE sessions ADD COLUMN adminLogin TEXT")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context) =
         Room.databaseBuilder<Database>(context, name = "database")
-            .setDriver(AndroidSQLiteDriver()).build()
+            .setDriver(AndroidSQLiteDriver())
+            .addMigrations(creatorSessionMigration)
+            .build()
 
     @Provides
     @Singleton

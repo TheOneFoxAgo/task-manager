@@ -4,6 +4,7 @@ import com.trkpo.taskmanager.data.database.dao.AdminDao
 import com.trkpo.taskmanager.data.database.dao.SessionDao
 import com.trkpo.taskmanager.data.security.EncryptionManager
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Callback
@@ -20,6 +21,11 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.io.encoding.Base64
 
+class ApiHttpException(val status: Int, val serverMessage: String?) : IOException("HTTP $status")
+
+@Serializable
+private data class ApiError(val message: String? = null)
+
 class Client @Inject constructor(
     private val http: OkHttpClient,
     private val sessionDao: SessionDao,
@@ -31,10 +37,11 @@ class Client @Inject constructor(
         url: String,
         method: String,
         body: I,
+        query: Map<String, String> = emptyMap(),
     ): O = Json.decodeFromString(
         sessionRequestRaw(
             sessionId, url, method,
-            Json.encodeToString(body)
+            Json.encodeToString(body), query
         )
     )
 
@@ -89,8 +96,9 @@ class Client @Inject constructor(
         url: String,
         method: String,
         body: String?,
+        query: Map<String, String> = emptyMap(),
     ): String {
-        val credentials = sessionDao.credentials(sessionId)
+        val credentials = sessionDao.credentials(sessionId) ?: throw IOException("Войди на сервер заново")
         val password = encryptionManager.decrypt(credentials.password, credentials.iv)
         return makeRequestRaw(
             credentials.server,
@@ -98,9 +106,10 @@ class Client @Inject constructor(
             method,
             body,
             authHeader(
-                credentials.role,
+                credentials.login,
                 password,
-            )
+            ),
+            query
         )
     }
 
@@ -110,7 +119,7 @@ class Client @Inject constructor(
         method: String,
         body: String?,
     ): String {
-        val credentials = adminDao.credentials(serverId)
+        val credentials = adminDao.credentials(serverId) ?: throw IOException("Требуется вход администратора")
         val password = encryptionManager.decrypt(credentials.password, credentials.iv)
         return makeRequestRaw(
             credentials.server,
@@ -130,14 +139,17 @@ class Client @Inject constructor(
         method: String,
         body: String?,
         headers: Headers = Headers.headersOf(),
+        query: Map<String, String> = emptyMap(),
     ): String {
         val url = server.toHttpUrl()
             .newBuilder()
             .addPathSegments(url)
+            .apply { query.forEach { (name, value) -> addQueryParameter(name, value) } }
             .build()
         val request = Request(
             url = url,
-            body = body?.toRequestBody(JSON),
+            body = body?.toRequestBody(JSON)
+                ?: if (method == "POST") ByteArray(0).toRequestBody() else null,
             method = method,
             headers = headers
         )
@@ -146,13 +158,28 @@ class Client @Inject constructor(
     }
 
     private suspend fun awaitResponse(request: Request) = suspendCancellableCoroutine { cont ->
-        http.newCall(request).enqueue(object : Callback {
+        val call = http.newCall(request)
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 cont.resumeWithException(e)
             }
 
             override fun onResponse(call: Call, response: Response) {
-                cont.resume(response.body.string())
+                response.use {
+                    try {
+                        if (it.isSuccessful) {
+                            cont.resume(it.body.string())
+                        } else {
+                            val message = runCatching {
+                                errorJson.decodeFromString<ApiError>(it.peekBody(4096).string()).message
+                            }.getOrNull()
+                            cont.resumeWithException(ApiHttpException(it.code, message))
+                        }
+                    } catch (error: IOException) {
+                        cont.resumeWithException(error)
+                    }
+                }
             }
         })
     }
@@ -164,6 +191,7 @@ class Client @Inject constructor(
         )
 
     companion object {
+        private val errorJson = Json { ignoreUnknownKeys = true }
         val JSON = "application/json; charset=utf-8".toMediaType()
     }
 }

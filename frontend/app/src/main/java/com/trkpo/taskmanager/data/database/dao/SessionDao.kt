@@ -28,19 +28,21 @@ interface SessionDao {
 
     @Query(
         """
-        SELECT servers.link AS server, sessions.role AS role,
-        sessions.password AS password, sessions.iv AS iv
+        SELECT servers.link AS server, COALESCE(sessions.adminLogin, sessions.role) AS login,
+        COALESCE(admin.password, sessions.password) AS password,
+        COALESCE(admin.iv, sessions.iv) AS iv
         FROM sessions JOIN teams ON sessions.teamId = teams.id
         JOIN servers ON teams.serverId = servers.id
-        WHERE sessions.id = :id
+        LEFT JOIN admin ON admin.serverId = servers.id AND admin.login = sessions.adminLogin
+        WHERE sessions.id = :id AND (sessions.adminLogin IS NULL OR admin.login IS NOT NULL)
         """
     )
-    suspend fun credentials(id: Long): SessionCredentials
+    suspend fun credentials(id: Long): SessionCredentials?
 }
 
 class SessionCredentials(
     val server: String,
-    val role: String,
+    val login: String,
     val password: ByteArray,
     val iv: ByteArray,
 )

@@ -27,4 +27,5 @@ class Session(
     val role: String,
     val password: ByteArray,
     val iv: ByteArray,
+    val adminLogin: String? = null,
 )
