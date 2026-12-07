@@ -6,9 +6,9 @@ import kotlinx.serialization.Serializable
 data class NotificationResponse(
     val id: String,
     val type: String,
-    val taskId: String,
+    val taskId: String?,
     val taskTitle: String,
     val teamId: String,
-    val actorId: String,
+    val actorId: String?,
     val isRead: Boolean,
 )

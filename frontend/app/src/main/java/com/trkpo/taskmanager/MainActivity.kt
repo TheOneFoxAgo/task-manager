@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -91,10 +93,14 @@ fun TaskManagerApp() {
             }
         }
     ) {
-        val onBack: () -> Unit = { backStack.removeLastOrNull() }
+        val onBack: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
         NavDisplay(
             backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            onBack = onBack,
             entryProvider = entryProvider {
                 entry<Init> {
                     InitPage(

@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -67,7 +68,7 @@ fun Tasks(
         onNewTask = onNewTask,
         onInfoTransition = onInfoTransition,
         onBack = onBack,
-        error = error ?: refreshError
+        error = (error ?: refreshError)?.text()
     )
 }
 

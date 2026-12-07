@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
+import com.trkpo.taskmanager.ui.UiError
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,9 +59,12 @@ fun CreateTeam(
     viewmodel: CreateTeamViewModel,
 ) {
     val uiState by viewmodel.uiState.collectAsStateWithLifecycle(listOf())
+    val status by viewmodel.status.collectAsStateWithLifecycle()
+    LaunchedEffect(status) { if (status == CreateTeamViewModel.Status.Created) onBack() }
     CreateTeamRender(
         servers = uiState,
         onCreate = viewmodel::createTeam,
+        status = status,
         onBack = onBack
     )
 }
@@ -69,6 +74,7 @@ fun CreateTeamRender(
     servers: List<String>,
     onCreate: (String, TeamCreateRequest) -> Unit,
     onBack: () -> Unit,
+    status: CreateTeamViewModel.Status = CreateTeamViewModel.Status.Ready,
 ) {
     var serverIdx: Int? by remember { mutableStateOf(null) }
     val server = rememberTextFieldState(
@@ -84,6 +90,7 @@ fun CreateTeamRender(
             0 to TextFieldState()
         )
     }
+    var formError by remember { mutableStateOf<UiError?>(null) }
     val keys by remember {
         derivedStateOf { members.keys.toList() }
     }
@@ -107,20 +114,21 @@ fun CreateTeamRender(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    if (serverIdx != null) {
+                    val selectedServer = servers.getOrNull(serverIdx ?: -1)
+                    val teamName = name.text.toString().trim()
+                    val creatorName = creator.text.toString().trim()
+                    if (selectedServer == null || teamName.isBlank() || creatorName.isBlank()) {
+                        formError = UiError.Local.RequiredTeamFields
+                    } else {
+                        formError = null
                         onCreate(
-                            server.text.toString(),
+                            selectedServer,
                             TeamCreateRequest(
-                                name = name.text.toString(),
+                                name = teamName,
                                 description = description.text.toString(),
-                                members = members.values
-                                    .map { it.text.toString() }
-                                    .dropLast(1)
-                                    .toMutableSet()
-                                    .apply {
-                                        add(creator.text.toString())
-                                    },
-                                creatorName = creator.text.toString()
+                                members = (members.values.map { it.text.toString().trim() } + creatorName)
+                                    .filter { it.isNotBlank() }.toSet(),
+                                creatorName = creatorName
                             )
                         )
                     }
@@ -135,13 +143,14 @@ fun CreateTeamRender(
                         contentDescription = null
                     )
                     Spacer(Modifier.size(8.dp))
-                    Text(stringResource(R.string.create_new_team))
+                    Text(if (status == CreateTeamViewModel.Status.Saving) stringResource(R.string.saving)
+                        else stringResource(R.string.create_new_team))
                 }
             }
         },
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
-
+        val error = formError ?: (status as? CreateTeamViewModel.Status.Failed)?.message
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -149,6 +158,7 @@ fun CreateTeamRender(
                 .fillMaxWidth()
                 .padding(innerPadding)
         ) {
+            if (error != null) Text(error.text(), color = MaterialTheme.colorScheme.error)
             ExposedDropdownMenuBox(
                 expanded = serversExpanded,
                 onExpandedChange = { serversExpanded = it }

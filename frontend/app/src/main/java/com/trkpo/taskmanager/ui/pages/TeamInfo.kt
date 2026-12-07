@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,8 @@ fun TeamInfo(
     onBack: () -> Unit,
     viewModel: TeamInfoViewModel,
 ) {
-    val uiState by viewModel.uiState(sessionId).collectAsStateWithLifecycle(
+    val state = androidx.compose.runtime.remember(viewModel, sessionId) { viewModel.uiState(sessionId) }
+    val uiState by state.collectAsStateWithLifecycle(
         TeamInfoViewModel.UiState(null, null)
     )
     TeamInfoRender(
@@ -113,7 +115,7 @@ fun TeamInfoRender(
                     )
             ) {
                 Text(
-                    stringResource(R.string.team_name) + ":",
+                    stringResource(R.string.team_name_label),
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(
@@ -140,6 +142,7 @@ fun TeamInfoRender(
                             val name = team.members[it].name
                             MemberCard(
                                 name,
+                                canManage = uiState.canManageMembers,
                                 onRemove = { onRemove(team, name) },
                                 onRename = { oldName = name },
                                 onReset = { onReset(team, name) },
@@ -164,7 +167,8 @@ fun MemberCard(
     onRename: () -> Unit,
     onReset: () -> Unit,
     onInvite: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    canManage: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
@@ -173,7 +177,7 @@ fun MemberCard(
     ) {
         Text(name, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.weight(1f))
-        Box {
+        if (canManage) Box {
             IconButton(
                 onClick = {
                     expanded = true
@@ -231,6 +235,7 @@ fun InviteDialog(
                 }
 
                 is TeamInfoViewModel.Invite.Loading -> CircularProgressIndicator()
+                is TeamInfoViewModel.Invite.Failed -> Text(invite.message.text())
             }
         }
     }

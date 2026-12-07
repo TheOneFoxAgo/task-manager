@@ -1,5 +1,8 @@
 package com.trkpo.taskmanager.ui.pages
 
+import com.trkpo.taskmanager.ui.text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,9 +26,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
@@ -47,14 +54,19 @@ fun CreateTask(
     onBack: () -> Unit,
     viewModel: CreateTaskViewModel,
 ) {
-    val uiState by viewModel.uiState(sessionId).collectAsStateWithLifecycle(null)
+    var loadAttempt by remember(sessionId) { mutableIntStateOf(0) }
+    val state = remember(viewModel, sessionId, loadAttempt) { viewModel.uiState(sessionId) }
+    val uiState by state.collectAsStateWithLifecycle()
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    LaunchedEffect(status) {
+        if (status == CreateTaskViewModel.Status.Created) onBack()
+    }
     CreateTaskRender(
         uiState = uiState,
-        onCreate = {
-            viewModel.createTask(sessionId, it)
-            onBack()
-        },
-        onBack = onBack
+        onCreate = { viewModel.createTask(sessionId, it) },
+        onBack = onBack,
+        status = status,
+        onRetry = { loadAttempt++ }
     )
 }
 
@@ -63,6 +75,8 @@ fun CreateTaskRender(
     uiState: CreateTaskViewModel.UiState?,
     onCreate: (TaskCreateRequest) -> Unit,
     onBack: () -> Unit,
+    status: CreateTaskViewModel.Status = CreateTaskViewModel.Status.Ready,
+    onRetry: () -> Unit = {},
 ) {
     val topBar = @Composable {
         TaskManagerAppBar(
@@ -74,6 +88,13 @@ fun CreateTaskRender(
         Scaffold(
             topBar = topBar,
         ) { paddingValues -> CircularProgressIndicator(Modifier.padding(paddingValues)) }
+    } else if (uiState.memberLoadError != null) {
+        Scaffold(topBar = topBar) { paddingValues ->
+            Column(Modifier.padding(paddingValues + PaddingValues(24.dp))) {
+                Text(uiState.memberLoadError.text(), color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.retry_action)) }
+            }
+        }
     } else {
         val team = uiState.team
         val members = uiState.members
@@ -106,7 +127,8 @@ fun CreateTaskRender(
                             contentDescription = null
                         )
                         Spacer(Modifier.size(8.dp))
-                        Text(stringResource(R.string.create_new_task))
+                        Text(if (status == CreateTaskViewModel.Status.Saving) stringResource(R.string.saving)
+                            else stringResource(R.string.create_new_task))
                     }
                 }
             },
@@ -117,7 +139,9 @@ fun CreateTaskRender(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(paddingValues + PaddingValues(all = 32.dp))
+                    .padding(paddingValues)
+                    .verticalScroll(rememberScrollState())
+                    .padding(PaddingValues(start = 32.dp, top = 32.dp, end = 32.dp, bottom = 88.dp))
             ) {
                 TextField(
                     state = name,
@@ -130,12 +154,16 @@ fun CreateTaskRender(
                         minHeightInLines = 3
                     )
                 )
+                if (status is CreateTaskViewModel.Status.Failed) {
+                    Text(status.message.text(), color = MaterialTheme.colorScheme.error)
+                }
                 HorizontalDivider(Modifier.padding(16.dp))
                 Text(
-                    stringResource(R.string.executors) + ":",
+                    stringResource(R.string.executors),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.align(Alignment.Start)
                 )
+                if (members.isEmpty()) Text(stringResource(R.string.no_recipients))
                 members.forEachIndexed { index, member ->
                     MemberCard(
                         member = member,

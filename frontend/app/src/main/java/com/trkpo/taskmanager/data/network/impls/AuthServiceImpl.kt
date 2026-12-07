@@ -25,7 +25,7 @@ class AuthServiceImpl @Inject constructor(
     ): LoginByLinkResponse =
         client.makeRequest(
             server = server,
-            url = "invite/${token}",
+            url = "auth/invite/${token}",
             method = "POST",
             body = request
         )

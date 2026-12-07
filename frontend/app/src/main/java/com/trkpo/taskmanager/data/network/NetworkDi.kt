@@ -39,12 +39,17 @@ abstract class NetworkDi {
     companion object {
         @Provides
         @Singleton
-        fun provideOkHttpClient() = OkHttpClient.Builder().addInterceptor(
-            HttpLoggingInterceptor().apply {
+        fun provideOkHttpClient(): OkHttpClient {
+            val logger = HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BASIC)
                 redactHeader("Authorization")
                 redactHeader("Cookie")
             }
-        ).build()
+            return OkHttpClient.Builder().addInterceptor { chain ->
+                // Invitation tokens are part of the URL and must stay out of request logs.
+                if ("invite" in chain.request().url.pathSegments) chain.proceed(chain.request())
+                else logger.intercept(chain)
+            }.build()
+        }
     }
 }

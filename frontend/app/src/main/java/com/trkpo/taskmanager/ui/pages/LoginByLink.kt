@@ -10,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +30,7 @@ fun LoginByLink(
     viewModel: LoginByLinkViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle(LoginByLinkViewModel.UiState.Init)
-    (uiState as? LoginByLinkViewModel.UiState.Done)?.let { onSuccessfulLogin((it.id)) }
+    LaunchedEffect(uiState) { (uiState as? LoginByLinkViewModel.UiState.Done)?.let { onSuccessfulLogin(it.id) } }
     LoginByLinkRender(uiState, onBack) { link, password ->
         viewModel.login(link, password)
     }

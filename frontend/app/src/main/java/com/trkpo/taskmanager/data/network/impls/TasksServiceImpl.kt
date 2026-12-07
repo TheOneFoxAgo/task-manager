@@ -20,13 +20,15 @@ class TasksServiceImpl @Inject constructor(
 
     override suspend fun tasksList(
         sessionId: Long,
+        teamName: String,
         request: TaskListRequest
     ): List<TaskResponse> =
         client.sessionRequest(
             sessionId,
             url = "tasks/list",
             method = "POST",
-            body = request
+            body = request,
+            query = mapOf("teamId" to teamName)
         )
 
     override suspend fun completedTasks(sessionId: Long): List<TaskResponse> =

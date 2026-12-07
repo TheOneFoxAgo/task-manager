@@ -39,7 +39,7 @@
     <string name="member_name">Member name</string>
     <string name="remove_member">Remove member</string>
     <string name="choose_server">Choose server</string>
-    <string name="executors">Executors</string>
+    <string name="executors">Executors:</string>
     <string name="new_task">New task</string>
     <string name="task_name">Name</string>
     <string name="task_description">Description</string>
@@ -51,4 +51,17 @@
     <string name="info">Information</string>
     <string name="done_tasks">Completed tasks</string>
     <string name="in_progress">In progress</string>
+    <string name="action_failed">Could not complete the action</string>
+    <string name="invalid_title">Enter a title of 1 to 100 characters</string>
+    <string name="invalid_description">Use up to 2000 characters for the description</string>
+    <string name="choose_recipient">Select at least one recipient</string>
+    <string name="session_required">Sign in to the server again</string>
+    <string name="admin_required">Sign in as a server administrator</string>
+    <string name="required_team_fields">Select a server and enter the team and creator names</string>
+    <string name="saving">Saving…</string>
+    <string name="retry_action">Retry</string>
+    <string name="no_recipients">No recipients in this team</string>
+    <string name="http_status">HTTP %1$d</string>
+    <string name="http_status_message">HTTP %1$d — %2$s</string>
+    <string name="team_name_label">Team name:</string>
 </resources>

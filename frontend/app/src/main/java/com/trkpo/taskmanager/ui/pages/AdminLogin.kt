@@ -10,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,8 +30,8 @@ fun AdminLogin(
     viewModel: AdminLoginViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsState(AdminLoginViewModel.UiState.Init)
-    if (uiState == AdminLoginViewModel.UiState.Done) {
-        onSuccessfulLogin()
+    LaunchedEffect(uiState) {
+        if (uiState == AdminLoginViewModel.UiState.Done) onSuccessfulLogin()
     }
     AdminLoginRender(uiState, onBack) { link, login, password ->
         viewModel.login(link, login, password)

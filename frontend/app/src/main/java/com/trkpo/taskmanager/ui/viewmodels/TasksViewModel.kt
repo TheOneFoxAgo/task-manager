@@ -1,5 +1,7 @@
 package com.trkpo.taskmanager.ui.viewmodels
 
+import com.trkpo.taskmanager.ui.UiError
+import com.trkpo.taskmanager.ui.toUiError
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.database.model.Member
@@ -24,8 +26,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TasksViewModel @Inject constructor(
-    val sessionRepository: SessionRepository,
-    val tasksRepository: TasksRepository,
+    private val sessionRepository: SessionRepository,
+    private val tasksRepository: TasksRepository,
     private val teamsRepository: TeamsRepository,
 ) : ViewModel() {
     fun uiState(sessionId: Long): Flow<UiState?> = flow {
@@ -47,10 +49,10 @@ class TasksViewModel @Inject constructor(
         initialValue = null,
     )
 
-    private val _error = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<UiError?>(null)
     val error = _error.asStateFlow()
 
-    private val _refreshError = MutableStateFlow<String?>(null)
+    private val _refreshError = MutableStateFlow<UiError?>(null)
     val refreshError = _refreshError.asStateFlow()
 
     suspend fun refresh(sessionId: Long) {
@@ -61,7 +63,7 @@ class TasksViewModel @Inject constructor(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            _refreshError.value = error.message ?: "Не удалось обновить задачи"
+            _refreshError.value = error.toUiError()
         }
     }
 
@@ -90,16 +92,7 @@ class TasksViewModel @Inject constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                val httpError = error as? ApiHttpException
-                _error.value = when (httpError?.serverMessage) {
-                    "Task recipient required" -> "Взять задачу могут только её получатели. Проверь, на кого она назначена."
-                    "Team membership required" -> "У этой роли нет доступа к команде задачи. Открой команду под нужным участником."
-                    else -> when (httpError?.status) {
-                        403 -> "Сервер отклонил действие для этой учётной записи (403)"
-                        409 -> "Состояние задачи уже изменилось. Открой список заново"
-                        else -> error.message ?: "Не удалось выполнить действие"
-                    }
-                }
+                _error.value = error.toUiError()
             }
         }
     }
