@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.trkpo.taskmanager.R
@@ -26,8 +27,8 @@ import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 
 @Composable
 fun InitPage(
-    onAdminLoginClick: () -> Unit = {},
-    onLoginByLinkClick: () -> Unit = {},
+    onAdminLoginClick: () -> Unit,
+    onLoginByLinkClick: () -> Unit,
 ) {
     Scaffold(Modifier.fillMaxSize()) { innerPadding ->
         Column(
@@ -42,10 +43,12 @@ fun InitPage(
             Text(
                 text = stringResource(R.string.greetings),
                 style = MaterialTheme.typography.displayMedium,
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(R.string.choose_login),
                 style = MaterialTheme.typography.headlineLarge,
+                textAlign = TextAlign.Center,
             )
             FilledTonalButton(
                 onClick = onAdminLoginClick
@@ -77,6 +80,9 @@ fun InitPage(
 @Composable
 fun PreviewInitPage() {
     TaskManagerTheme {
-        InitPage()
+        InitPage(
+            onAdminLoginClick = {},
+            onLoginByLinkClick = {},
+        )
     }
 }

@@ -6,8 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -65,7 +68,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun TaskManagerApp() {
     val backStack = rememberNavBackStack(Init)
-    val currentPrimaryDestination = remember { fromDestination(backStack.last()) }
+    val currentPrimaryDestination by remember {
+        derivedStateOf { fromDestination(backStack.last()) }
+    }
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             PrimaryAppDestinations.entries.forEach {
@@ -76,7 +81,7 @@ fun TaskManagerApp() {
                             contentDescription = stringResource(it.label)
                         )
                     },
-                    label = { stringResource(it.label) },
+                    label = { Text(stringResource(it.label)) },
                     selected = it == currentPrimaryDestination,
                     onClick = {
                         backStack.removeLastOrNull()
@@ -92,20 +97,16 @@ fun TaskManagerApp() {
             onBack = { backStack.removeLastOrNull() },
             entryProvider = entryProvider {
                 entry<Init> {
-                    InitPage(onLoginByLinkClick = {
-                        backStack.add(LoginByLink)
-                    })
+                    InitPage(
+                        onAdminLoginClick = { backStack.add(AdminLogin) },
+                        onLoginByLinkClick = { backStack.add(LoginByLink) }
+                    )
                 }
                 entry<LoginByLink> {
                     val viewmodel = hiltViewModel<LoginByLinkViewModel>()
                     LoginByLink(
                         onSuccessfulLogin = {
-                            backStack.removeLastOrNull()
-                            val last = backStack.lastOrNull()
-                            if (last is Init) {
-                                backStack.removeLastOrNull()
-                                backStack.add(Teams)
-                            }
+                            backStack.add(Teams)
                         },
                         onBack = onBack,
                         viewmodel
@@ -115,12 +116,7 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<AdminLoginViewModel>()
                     AdminLogin(
                         onSuccessfulLogin = {
-                            backStack.removeLastOrNull()
-                            val last = backStack.lastOrNull()
-                            if (last is Init) {
-                                backStack.removeLastOrNull()
-                                backStack.add(Servers)
-                            }
+                            backStack.add(Servers)
                         },
                         onBack = onBack,
                         viewModel

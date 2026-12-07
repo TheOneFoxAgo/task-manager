@@ -10,8 +10,11 @@ import com.trkpo.taskmanager.data.network.services.TasksService
 import com.trkpo.taskmanager.data.network.services.TeamsService
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import javax.inject.Singleton
 
 @Module
@@ -32,4 +35,16 @@ abstract class NetworkDi {
     @Binds
     @Singleton
     abstract fun bindTeamsService(impl: TeamsServiceImpl): TeamsService
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideOkHttpClient() = OkHttpClient.Builder().addInterceptor(
+            HttpLoggingInterceptor().apply {
+                setLevel(HttpLoggingInterceptor.Level.BASIC)
+                redactHeader("Authorization")
+                redactHeader("Cookie")
+            }
+        ).build()
+    }
 }

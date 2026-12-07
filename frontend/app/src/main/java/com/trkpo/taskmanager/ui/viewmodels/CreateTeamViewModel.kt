@@ -1,5 +1,6 @@
 package com.trkpo.taskmanager.ui.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trkpo.taskmanager.data.network.requests.TeamCreateRequest
@@ -25,7 +26,11 @@ class CreateTeamViewModel @Inject constructor(
 
     fun createTeam(server: String, request: TeamCreateRequest) {
         viewModelScope.launch {
-            teamsRepository.create(server, request)
+            try {
+                teamsRepository.create(server, request)
+            } catch (e: Exception) {
+                Log.e("CreateTeamViewModel::createTeam", "Failed to create team", e)
+            }
         }
     }
 }
