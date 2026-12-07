@@ -4,9 +4,9 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Update
+import androidx.room3.Upsert
 import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Task
-import com.trkpo.taskmanager.data.database.model.Team
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -20,8 +20,11 @@ interface TaskDao {
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: String)
 
-    @Query("SELECT * FROM tasks WHERE isOpen = 1")
-    fun open(): Flow<List<Task>>
+    @Upsert
+    suspend fun upsert(tasks: List<Task>)
+
+    @Query("SELECT * FROM tasks WHERE isOpen = 1 AND teamId = :teamName")
+    fun open(teamName: String): Flow<List<Task>>
 
     @Query(
         """
@@ -45,12 +48,13 @@ interface TaskDao {
 
     @Query(
         """
-            SELECT teams.* FROM tasks 
+            SELECT sessions.id FROM tasks
             JOIN teams ON tasks.teamId = teams.name
+            JOIN sessions ON sessions.teamId = teams.id AND sessions.role = tasks.executorId
             WHERE tasks.id = :id
         """
     )
-    suspend fun team(id: String): Team
+    suspend fun executorSessionId(id: String): Long?
 
     @Query("UPDATE tasks SET executorId = :member WHERE id = :id")
     suspend fun markAsInProgress(id: Long, member: Member)

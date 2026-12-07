@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,6 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +33,10 @@ import com.trkpo.taskmanager.ui.components.TaskCardDefaults
 import com.trkpo.taskmanager.ui.components.TaskManagerAppBar
 import com.trkpo.taskmanager.ui.theme.TaskManagerTheme
 import com.trkpo.taskmanager.ui.viewmodels.TasksViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -42,14 +47,27 @@ fun Tasks(
     onInfoTransition: () -> Unit,
     viewModel: TasksViewModel
 ) {
-    val uiState by viewModel.uiState(sessionId).collectAsStateWithLifecycle(null)
+    val state = remember(viewModel, sessionId) { viewModel.uiState(sessionId) }
+    val uiState by state.collectAsStateWithLifecycle(null)
+    val error by viewModel.error.collectAsStateWithLifecycle()
+    val refreshError by viewModel.refreshError.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, sessionId, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                viewModel.refresh(sessionId)
+                delay(10_000)
+            }
+        }
+    }
     TasksRender(
         uiState = uiState,
         onDelete = { viewModel.delete(sessionId, it) },
         onTake = { viewModel.take(sessionId, it) },
         onNewTask = onNewTask,
         onInfoTransition = onInfoTransition,
-        onBack = onBack
+        onBack = onBack,
+        error = error ?: refreshError
     )
 }
 
@@ -61,6 +79,7 @@ fun TasksRender(
     onNewTask: () -> Unit,
     onInfoTransition: () -> Unit,
     onBack: () -> Unit,
+    error: String? = null,
 ) {
     Scaffold(
         topBar = {
@@ -96,20 +115,24 @@ fun TasksRender(
             val creator = uiState.creator
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.padding(innerPadding + PaddingValues(32.dp))
+                modifier = Modifier.padding(innerPadding),
+                contentPadding = PaddingValues(start = 32.dp, top = 32.dp, end = 32.dp, bottom = 96.dp)
             ) {
+                if (error != null) item { Text(error) }
                 items(items = tasks, key = { it.id }) {
                     TaskCard(
                         name = it.title,
                         description = it.description,
-                        isActive = true,
+                        isActive = it.executorId == null || it.executorId == creator || it.creatorId == creator,
                         delete = {
                             if (it.creatorId == creator) {
                                 TaskCardDefaults.DeleteButton { onDelete(it.id) }
                             }
                         },
                         actions = {
-                            if (it.executorId == null) {
+                            if (it.executorId != null) {
+                                Text(stringResource(R.string.in_progress))
+                            } else if (creator in it.assigneesIds) {
                                 Row {
                                     Spacer(Modifier.weight(1f))
                                     TaskCardDefaults.TakeButton { onTake(it.id) }

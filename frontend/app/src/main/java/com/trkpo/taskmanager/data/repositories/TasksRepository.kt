@@ -5,6 +5,7 @@ import com.trkpo.taskmanager.data.database.model.Member
 import com.trkpo.taskmanager.data.database.model.Task
 import com.trkpo.taskmanager.data.network.requests.TaskCreateRequest
 import com.trkpo.taskmanager.data.network.services.TasksService
+import com.trkpo.taskmanager.data.network.requests.TaskListRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -12,23 +13,10 @@ import javax.inject.Inject
 class TasksRepository @Inject constructor(
     val tasksService: TasksService,
     val taskDao: TaskDao,
-    val sessionRepository: SessionRepository,
 ) {
     suspend fun create(sessionId: Long, request: TaskCreateRequest) {
         val response = tasksService.createTask(sessionId, request)
-        taskDao.create(
-            Task(
-                id = response.id,
-                teamId = response.teamId,
-                title = response.title,
-                description = response.description,
-                isOpen = response.isOpen,
-                creatorId = Member(response.creatorId),
-                assigneesIds = response.assigneesIds.map { Member(it) },
-                executorId = response.executorId?.let { Member(it) },
-                updatedAt = response.updatedAt
-            )
-        )
+        taskDao.create(response.toEntity())
     }
 
     suspend fun delete(sessionId: Long, taskId: String) {
@@ -42,24 +30,28 @@ class TasksRepository @Inject constructor(
     }
 
     suspend fun reject(taskId: String) {
-        val team = taskDao.team(taskId)
-        val sessionId = sessionRepository.findForTeam(team.id)
+        val sessionId = executorSession(taskId)
         val response = tasksService.decline(sessionId, taskId)
         taskDao.update(response.toEntity())
     }
 
     suspend fun markAsDone(taskId: String) {
-        val team = taskDao.team(taskId)
-        val sessionId = sessionRepository.findForTeam(team.id)
+        val sessionId = executorSession(taskId)
         val response = tasksService.complete(sessionId, taskId)
         taskDao.update(response.toEntity())
     }
 
-    fun relevant(member: Member): Flow<List<Task>> = taskDao.open().map {
+    private suspend fun executorSession(taskId: String): Long =
+        checkNotNull(taskDao.executorSessionId(taskId)) { "Не найдена сессия исполнителя задачи" }
+
+    suspend fun refresh(sessionId: Long, teamName: String) {
+        val tasks = tasksService.tasksList(sessionId, teamName, TaskListRequest(null))
+        taskDao.upsert(tasks.map { it.toEntity() })
+    }
+
+    fun relevant(teamName: String, member: Member): Flow<List<Task>> = taskDao.open(teamName).map {
         it.filter { task ->
-            task.creatorId == member || (task.executorId == null && task.assigneesIds.contains(
-                member
-            ))
+            task.creatorId == member || task.executorId == member || member in task.assigneesIds
         }
     }
 
