@@ -98,7 +98,7 @@ fun TaskManagerApp() {
             entryProvider = entryProvider {
                 entry<Init> {
                     InitPage(
-                        onAdminLoginClick = { backStack.add(AdminLogin)},
+                        onAdminLoginClick = { backStack.add(AdminLogin) },
                         onLoginByLinkClick = { backStack.add(LoginByLink) }
                     )
                 }
@@ -106,12 +106,7 @@ fun TaskManagerApp() {
                     val viewmodel = hiltViewModel<LoginByLinkViewModel>()
                     LoginByLink(
                         onSuccessfulLogin = {
-                            backStack.removeLastOrNull()
-                            val last = backStack.lastOrNull()
-                            if (last is Init) {
-                                backStack.removeLastOrNull()
-                                backStack.add(Teams)
-                            }
+                            backStack.add(Teams)
                         },
                         onBack = onBack,
                         viewmodel
@@ -121,12 +116,7 @@ fun TaskManagerApp() {
                     val viewModel = hiltViewModel<AdminLoginViewModel>()
                     AdminLogin(
                         onSuccessfulLogin = {
-                            backStack.removeLastOrNull()
-                            val last = backStack.lastOrNull()
-                            if (last is Init) {
-                                backStack.removeLastOrNull()
-                                backStack.add(Servers)
-                            }
+                            backStack.add(Servers)
                         },
                         onBack = onBack,
                         viewModel
