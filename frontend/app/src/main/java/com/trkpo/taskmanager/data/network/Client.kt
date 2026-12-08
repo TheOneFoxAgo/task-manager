@@ -51,9 +51,10 @@ class Client @Inject constructor(
         sessionId: Long,
         url: String,
         method: String,
+        query: Map<String, String> = emptyMap(),
     ): O = Json.decodeFromString(
         sessionRequestRaw(
-            sessionId, url, method, null
+            sessionId, url, method, null, query
         )
     )
 
