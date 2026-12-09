@@ -64,4 +64,14 @@
     <string name="http_status">HTTP %1$d</string>
     <string name="http_status_message">HTTP %1$d — %2$s</string>
     <string name="team_name_label">Team name:</string>
+    <string name="inbox">Notifications</string>
+    <string name="inbox_read">Mark as read</string>
+    <string name="inbox_empty">No notifications yet</string>
+    <string name="inbox_failed">Could not update notifications</string>
+    <string name="inbox_profile">%1$s · %2$s</string>
+    <string name="inbox_created">New task</string>
+    <string name="inbox_taken">Task taken</string>
+    <string name="inbox_declined">Task declined</string>
+    <string name="inbox_completed">Task completed</string>
+    <string name="inbox_deleted">Task deleted</string>
 </resources>

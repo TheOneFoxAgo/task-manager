@@ -3,6 +3,9 @@ package com.trkpo.taskmanager
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
+@Serializable
+object Inbox : NavKey
+
 sealed interface TeamsCategory
 sealed interface DoneCategory
 sealed interface ServersCategory

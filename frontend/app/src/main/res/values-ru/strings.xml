@@ -65,4 +65,14 @@
     <string name="http_status">HTTP %1$d</string>
     <string name="http_status_message">HTTP %1$d — %2$s</string>
     <string name="team_name_label">Название команды:</string>
+    <string name="inbox">Уведомления</string>
+    <string name="inbox_read">Отметить прочитанным</string>
+    <string name="inbox_empty">Пока нет уведомлений</string>
+    <string name="inbox_failed">Не удалось обновить уведомления</string>
+    <string name="inbox_profile">%1$s · %2$s</string>
+    <string name="inbox_created">Новая задача</string>
+    <string name="inbox_taken">Задача взята в работу</string>
+    <string name="inbox_declined">Исполнитель отказался от задачи</string>
+    <string name="inbox_completed">Задача выполнена</string>
+    <string name="inbox_deleted">Задача удалена</string>
 </resources>

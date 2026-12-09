@@ -1,6 +1,20 @@
 package com.trkpo.taskmanager
 
 import android.app.Application
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.trkpo.taskmanager.ui.pages.NotificationPage
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -56,20 +70,62 @@ class App : Application() // pleasing hilt
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var inbox: NotificationInbox
+    private val openInbox = MutableStateFlow(false)
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (allowed) lifecycleScope.launch { inbox.refresh() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == NotificationInbox.OPEN_INBOX) openInbox.value = true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        openInbox.value = intent.action == NotificationInbox.OPEN_INBOX
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                inbox.profiles.collectLatest { profiles ->
+                    if (profiles.isNotEmpty()) {
+                        NotificationSyncJob.schedule(this@MainActivity)
+                        val prefs = getPreferences(MODE_PRIVATE)
+                        if (Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                            !prefs.contains("asked_for_notifications")
+                        ) {
+                            prefs.edit().putBoolean("asked_for_notifications", true).apply()
+                            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                    inbox.refresh()
+                    while (profiles.isNotEmpty()) {
+                        delay(30_000)
+                        inbox.refresh()
+                    }
+                }
+            }
+        }
         setContent {
             TaskManagerTheme {
-                TaskManagerApp()
+                TaskManagerApp(inbox, openInbox)
             }
         }
     }
 }
 
 @Composable
-fun TaskManagerApp() {
+fun TaskManagerApp(inbox: NotificationInbox, openInbox: MutableStateFlow<Boolean>) {
     val backStack = rememberNavBackStack(Init)
+    androidx.compose.runtime.LaunchedEffect(openInbox) {
+        openInbox.collect { requested ->
+            if (requested) {
+                if (backStack.lastOrNull() != Inbox) backStack.add(Inbox)
+                openInbox.value = false
+            }
+        }
+    }
     val currentPrimaryDestination by remember {
         derivedStateOf { fromDestination(backStack.last()) }
     }
@@ -102,6 +158,7 @@ fun TaskManagerApp() {
             ),
             onBack = onBack,
             entryProvider = entryProvider {
+                entry<Inbox> { NotificationPage(inbox, onBack) }
                 entry<Init> {
                     InitPage(
                         onAdminLoginClick = { backStack.add(AdminLogin) },
@@ -205,6 +262,7 @@ enum class PrimaryAppDestinations(
     val icon: Int,
     val destination: NavKey,
 ) {
+    NOTIFICATIONS(R.string.inbox, R.drawable.ic_inbox, Inbox),
     DONE(
         R.string.done_icon_label,
         R.drawable.ic_star,
@@ -228,6 +286,7 @@ enum class PrimaryAppDestinations(
 }
 
 fun fromDestination(key: NavKey?) = when (key) {
+    Inbox -> PrimaryAppDestinations.NOTIFICATIONS
     is DoneCategory -> DONE
     is InProgressCategory -> IN_PROGRESS
     is TeamsCategory -> TEAMS

@@ -8,17 +8,19 @@ import javax.inject.Inject
 class NotificationServiceImpl @Inject constructor(
     val client: Client
 ) : NotificationService {
-    override suspend fun list(sessionId: Long): List<NotificationResponse> =
+    override suspend fun list(sessionId: Long, team: String, offset: Int): List<NotificationResponse> =
         client.sessionRequest(
             sessionId,
             url = "notifications",
             method = "GET",
+            query = mapOf("teamId" to team, "limit" to NotificationService.PAGE_SIZE.toString(), "offset" to offset.toString()),
         )
 
-    override suspend fun markAsRead(sessionId: Long, notificationId: String): Unit =
+    override suspend fun markAsRead(sessionId: Long, team: String, notificationId: String): Unit =
         client.sessionRequest(
             sessionId,
             url = "notifications/${notificationId}/read",
-            method = "POST"
+            method = "POST",
+            query = mapOf("teamId" to team)
         )
 }
